@@ -59,7 +59,19 @@ export class GameEngine {
     this.handleResize();
     window.addEventListener('resize', () => this.handleResize());
     this.updateTouchVisibility();
-    this.showScreen('screen-intro');
+    this.showScreen(null);
+    window.addEventListener(
+      'shadow-switch:intro-done',
+      () => {
+        if (this.state !== 'INTRO') return;
+        this.audio.unlock();
+        this.audio.playIntroChime();
+        this.audio.startMusic('menu');
+        this.state = 'MENU';
+        this.showScreen('screen-menu');
+      },
+      { once: true }
+    );
     requestAnimationFrame((t) => this.loop(t));
   }
 
