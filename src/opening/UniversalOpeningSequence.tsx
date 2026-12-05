@@ -18,10 +18,10 @@ const TIMELINE = [
   { at: 5000, beat: 6 }, // play button
 ];
 
-const ORIGINAL_TAGLINE = [
-  'App & Web Development',
-  'Python • Flutter • React',
-  'B.Sc. CS with Data Analytics',
+const GAME_TAGLINE = [
+  'SHADOW PLATFORMER',
+  'FOUR ANCIENT TRIALS',
+  'MASTER LIGHT & SHADOW',
 ].join('  •  ');
 
 export default function UniversalOpeningSequence({ onDone }: { onDone: () => void }) {
@@ -157,19 +157,17 @@ export default function UniversalOpeningSequence({ onDone }: { onDone: () => voi
         )}
       </AnimatePresence>
 
-      {/* portrait */}
+      {/* Zero Mercy studio emblem */}
       <motion.div
-        className="absolute inset-x-0 bottom-0 z-0 mx-auto flex h-[68vh] max-w-[900px] items-end justify-center"
+        className="pointer-events-none absolute inset-0 z-0 mx-auto flex max-w-[780px] items-center justify-center px-6 pt-10"
         initial={{ opacity: 0, scale: 1.12, filter: 'blur(18px) brightness(0.3)' }}
-        animate={beat >= 4 ? { opacity: 1, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
+        animate={beat >= 4 ? { opacity: 0.92, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
         transition={{ duration: 1.6, ease: EASE }}
       >
         <img
-          src="/assets/portrait-720.webp"
-          srcSet="/assets/portrait-420.webp 420w, /assets/portrait-720.webp 720w, /assets/portrait-1100.webp 1100w"
-          sizes="(max-width: 768px) 100vw, 900px"
-          alt="Portrait of Arvind Nandhakumar"
-          className="h-full w-auto max-w-none object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_55%,transparent_98%)]"
+          src="/assets/zero-mercy-logo.png"
+          alt="Zero Mercy Creation"
+          className="max-h-[42vh] w-auto object-contain drop-shadow-[0_12px_45px_rgba(229,19,43,0.35)]"
         />
       </motion.div>
       <div
@@ -208,7 +206,7 @@ export default function UniversalOpeningSequence({ onDone }: { onDone: () => voi
           animate={beat >= 5 ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          {ORIGINAL_TAGLINE}
+          {GAME_TAGLINE}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
