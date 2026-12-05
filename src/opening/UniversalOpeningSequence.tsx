@@ -24,7 +24,15 @@ const GAME_TAGLINE = [
   'MASTER LIGHT & SHADOW',
 ].join('  •  ');
 
-export default function UniversalOpeningSequence({ onDone }: { onDone: () => void }) {
+export interface UniversalOpeningSequenceProps {
+  gameTitle?: string;
+  onDone: () => void;
+}
+
+export default function UniversalOpeningSequence({
+  gameTitle = 'SHADOW SWITCH',
+  onDone,
+}: UniversalOpeningSequenceProps) {
   const reduced = useReducedMotionPref();
   const [beat, setBeat] = useState(reduced ? 6 : 0);
   const startedRef = useRef(false);
@@ -194,7 +202,7 @@ export default function UniversalOpeningSequence({ onDone }: { onDone: () => voi
           }
           transition={{ duration: 1.3, ease: EASE }}
         >
-          SHADOW SWITCH
+          {gameTitle}
         </motion.h1>
       </div>
 

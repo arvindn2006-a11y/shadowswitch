@@ -15,7 +15,13 @@ function OpeningHost() {
 
   return (
     <AnimatePresence>
-      {visible && <UniversalOpeningSequence key="universal-opening" onDone={handleDone} />}
+      {visible && (
+        <UniversalOpeningSequence
+          key="universal-opening"
+          gameTitle="SHADOW SWITCH"
+          onDone={handleDone}
+        />
+      )}
     </AnimatePresence>
   );
 }
