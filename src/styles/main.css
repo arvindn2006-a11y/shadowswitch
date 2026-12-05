@@ -1,14 +1,14 @@
 :root {
-  --bg-deep: #05070e;
-  --bg-panel: rgba(11, 15, 28, 0.88);
-  --border-glow: rgba(114, 214, 255, 0.28);
-  --accent-cyan: #56e0ff;
-  --accent-violet: #9d6bff;
-  --accent-gold: #ffd166;
-  --accent-crimson: #ff4d6d;
-  --text-main: #eef4ff;
-  --text-muted: #93a4c3;
-  --font-display: 'Cinzel', Georgia, serif;
+  --bg-deep: #05060a;
+  --bg-panel: rgba(10, 11, 16, 0.9);
+  --border-glow: rgba(229, 19, 43, 0.32);
+  --accent-cyan: #9bc4e2;
+  --accent-violet: #e5132b;
+  --accent-gold: #f4f1ec;
+  --accent-crimson: #ff3d5a;
+  --text-main: #f4f1ec;
+  --text-muted: #a7a6ad;
+  --font-display: 'Bebas Neue', 'Oswald', Impact, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -39,7 +39,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 30%, #101730 0%, #05070e 75%);
+  background: radial-gradient(circle at 50% 35%, #15090e 0%, #07080d 55%, #040407 100%);
 }
 
 #game-canvas {
@@ -156,17 +156,17 @@ html, body {
 }
 
 .health-fill {
-  background: linear-gradient(90deg, #ff4d6d, #ff8fa3);
-  box-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+  background: linear-gradient(90deg, #b80f24, #ff3d5a);
+  box-shadow: 0 0 10px rgba(229, 19, 43, 0.55);
 }
 
 .energy-fill {
-  background: linear-gradient(90deg, #6e44ff, #56e0ff);
-  box-shadow: 0 0 10px rgba(86, 224, 255, 0.5);
+  background: linear-gradient(90deg, #9bc4e2, #e5132b);
+  box-shadow: 0 0 10px rgba(155, 196, 226, 0.45);
 }
 
 .cooldown-fill {
-  background: linear-gradient(90deg, #ffd166, #70f8ba);
+  background: linear-gradient(90deg, #f4f1ec, #9bc4e2);
 }
 
 .bar-text {
@@ -293,8 +293,8 @@ html, body {
 .switch-btn {
   width: 74px;
   height: 74px;
-  border-color: rgba(157, 107, 255, 0.65);
-  background: radial-gradient(circle, rgba(110, 68, 255, 0.45), rgba(10, 16, 32, 0.78));
+  border-color: rgba(229, 19, 43, 0.72);
+  background: radial-gradient(circle, rgba(229, 19, 43, 0.42), rgba(10, 11, 16, 0.85));
 }
 
 .touch-btn-glyph {
@@ -470,18 +470,18 @@ html, body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #2d7ff9 0%, #7c4dff 100%);
-  border-color: rgba(135, 220, 255, 0.5);
-  color: #fff;
+  background: linear-gradient(135deg, #e5132b 0%, #990c1d 100%);
+  border-color: rgba(255, 61, 90, 0.55);
+  color: #f4f1ec;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #3c8eff 0%, #8f63ff 100%);
-  box-shadow: 0 0 22px rgba(86, 224, 255, 0.35);
+  background: linear-gradient(135deg, #ff2a43 0%, #b80f24 100%);
+  box-shadow: 0 0 24px rgba(229, 19, 43, 0.45);
 }
 
 .btn-glow {
-  box-shadow: 0 0 24px rgba(110, 68, 255, 0.45);
+  box-shadow: 0 0 26px rgba(229, 19, 43, 0.42);
 }
 
 .btn-danger {

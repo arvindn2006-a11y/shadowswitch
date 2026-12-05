@@ -24,7 +24,7 @@ export const LEVEL_META = [
     storyTitle: 'Discover the Shadow',
     storyText:
       'You awaken inside an ancient moonlit laboratory where light and shadow obey forgotten laws. Your own shadow stirs across an impassable chasm—learn to exchange places with it and escape the outer ruins.',
-    cardGradient: 'linear-gradient(135deg, #101b38 0%, #24406b 100%)'
+    cardGradient: 'linear-gradient(135deg, #080a10 0%, #1d2c3f 100%)'
   },
   {
     id: 2,
@@ -36,7 +36,7 @@ export const LEVEL_META = [
     storyTitle: 'Control the Shadows',
     storyText:
       'Deeper within the mechanical temple, ancient stone gates respond only to dual weights—one for flesh, one for shadow. Conserve your shadow energy and orchestrate every switch with precision.',
-    cardGradient: 'linear-gradient(135deg, #1d1436 0%, #442a6e 100%)'
+    cardGradient: 'linear-gradient(135deg, #0c070a 0%, #3f141d 100%)'
   },
   {
     id: 3,
@@ -48,7 +48,7 @@ export const LEVEL_META = [
     storyTitle: 'The Forgotten Shadow Temple',
     storyText:
       'Beneath the earth, sweeping spotlights bend shadow paths in real time while sentinels patrol the dark. Redirect the ancient beams to reveal hidden ledges.',
-    cardGradient: 'linear-gradient(135deg, #0b1b26 0%, #19445c 100%)'
+    cardGradient: 'linear-gradient(135deg, #06090f 0%, #192634 100%)'
   },
   {
     id: 4,
@@ -60,7 +60,7 @@ export const LEVEL_META = [
     storyTitle: 'The Final Shadow Trial',
     storyText:
       'At the summit of the Celestial Fortress awaits the final trial. Awaken the ancient light mechanisms, cross the central abyss, and unite light and shadow to claim your freedom.',
-    cardGradient: 'linear-gradient(135deg, #191038 0%, #4c2378 100%)'
+    cardGradient: 'linear-gradient(135deg, #0a0508 0%, #52101d 100%)'
   }
 ];
 

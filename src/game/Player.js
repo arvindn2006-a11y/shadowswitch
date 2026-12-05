@@ -221,7 +221,7 @@ export class Player {
 
     // Flowing shadow-woven scarf
     const scarfWave = Math.sin(t * 7) * 3 - (isMoving ? 6 : 0);
-    ctx.fillStyle = this.state === 'damage' ? '#ff4d6d' : '#2e5cff';
+    ctx.fillStyle = this.state === 'damage' ? '#ff3d5a' : '#e5132b';
     ctx.beginPath();
     ctx.moveTo(-4, -30 + bob);
     ctx.quadraticCurveTo(-15, -28 + bob + scarfWave, -22, -20 + bob + scarfWave * 1.3);
@@ -230,7 +230,7 @@ export class Player {
     ctx.fill();
 
     // Legs
-    ctx.strokeStyle = '#1b2440';
+    ctx.strokeStyle = '#141620';
     ctx.lineWidth = 4.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -242,8 +242,8 @@ export class Player {
 
     // Cloak / Torso
     const cloakGrad = ctx.createLinearGradient(0, -34 + bob, 0, -10 + bob);
-    cloakGrad.addColorStop(0, '#2a3966');
-    cloakGrad.addColorStop(1, '#12182b');
+    cloakGrad.addColorStop(0, '#202430');
+    cloakGrad.addColorStop(1, '#0b0c12');
     ctx.fillStyle = cloakGrad;
     ctx.beginPath();
     ctx.moveTo(-9, -12 + bob);
@@ -254,25 +254,25 @@ export class Player {
     ctx.fill();
 
     // Glowing trim on cloak
-    ctx.strokeStyle = this.state === 'switch' ? '#56e0ff' : 'rgba(86, 224, 255, 0.55)';
+    ctx.strokeStyle = this.state === 'switch' ? '#f4f1ec' : 'rgba(155, 196, 226, 0.58)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
     // Hood / Head
-    ctx.fillStyle = '#1a2340';
+    ctx.fillStyle = '#181a24';
     ctx.beginPath();
     ctx.arc(0, -35 + bob, 8.5, 0, Math.PI * 2);
     ctx.fill();
 
     // Hood visor / face shadow
-    ctx.fillStyle = '#090d1a';
+    ctx.fillStyle = '#06070a';
     ctx.beginPath();
     ctx.arc(2.5, -34.5 + bob, 5.2, -Math.PI * 0.65, Math.PI * 0.65);
     ctx.fill();
 
     // Glowing eyes
-    ctx.fillStyle = this.state === 'damage' ? '#ff4d6d' : '#56e0ff';
-    ctx.shadowColor = this.state === 'damage' ? '#ff4d6d' : '#56e0ff';
+    ctx.fillStyle = this.state === 'damage' ? '#ff3d5a' : '#9bc4e2';
+    ctx.shadowColor = this.state === 'damage' ? '#ff3d5a' : '#9bc4e2';
     ctx.shadowBlur = 8;
     ctx.beginPath();
     ctx.arc(4.2, -35 + bob, 1.8, 0, Math.PI * 2);

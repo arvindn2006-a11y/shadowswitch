@@ -75,7 +75,7 @@ export class ShadowTarget {
 
     // Target ring / highlight
     if (isSelected) {
-      const ringColor = canSwitch ? '#56e0ff' : '#ff4d6d';
+      const ringColor = canSwitch ? '#9bc4e2' : '#ff3d5a';
       ctx.strokeStyle = ringColor;
       ctx.lineWidth = 2.2;
       ctx.shadowColor = ringColor;
@@ -101,14 +101,14 @@ export class ShadowTarget {
     ctx.scale(this.facing, 1);
 
     const edgeColor = !this.valid
-      ? '#ff4d6d'
+      ? '#ff3d5a'
       : canSwitch
-      ? '#9d6bff'
-      : '#4e5d80';
+      ? '#e5132b'
+      : '#555866';
 
     ctx.shadowColor = edgeColor;
     ctx.shadowBlur = isSelected ? 16 : 8;
-    ctx.fillStyle = 'rgba(8, 10, 22, 0.88)';
+    ctx.fillStyle = 'rgba(5, 6, 10, 0.92)';
     ctx.strokeStyle = edgeColor;
     ctx.lineWidth = isSelected ? 2 : 1.3;
 

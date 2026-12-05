@@ -77,7 +77,7 @@ export class Renderer {
 
       // Subtle range circle around player
       ctx.save();
-      ctx.strokeStyle = 'rgba(86, 224, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(155, 196, 226, 0.16)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 8]);
       ctx.beginPath();
@@ -85,7 +85,7 @@ export class Renderer {
       ctx.stroke();
 
       // Tether line
-      ctx.strokeStyle = canSwitch ? 'rgba(86, 224, 255, 0.55)' : 'rgba(255, 77, 109, 0.45)';
+      ctx.strokeStyle = canSwitch ? 'rgba(155, 196, 226, 0.55)' : 'rgba(229, 19, 43, 0.5)';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 6]);
       ctx.beginPath();
@@ -127,10 +127,10 @@ export class Renderer {
 
   drawBackground(ctx, theme, camera, w, h, time) {
     const palettes = {
-      ruins: ['#070b1a', '#131d3b', '#1b2b4d'],
-      temple: ['#0a0914', '#1b1430', '#2b1c3d'],
-      underground: ['#04070e', '#0c1824', '#122638'],
-      fortress: ['#060512', '#171033', '#2a1852']
+      ruins: ['#040509', '#0b0e17', '#131824'],
+      temple: ['#050508', '#120a10', '#1d0f16'],
+      underground: ['#030408', '#090e16', '#101824'],
+      fortress: ['#040408', '#11090f', '#1c0f1b']
     };
     const [c0, c1, c2] = palettes[theme] || palettes.ruins;
 
@@ -153,12 +153,12 @@ export class Renderer {
     ctx.globalAlpha = 1;
 
     if (theme === 'ruins' || theme === 'fortress') {
-      // Glowing Moon
+      // Silver-blue & Crimson Moon
       const mx = w * 0.78 - camera.x * 0.04;
       const my = h * 0.2;
       const moonGrad = ctx.createRadialGradient(mx, my, 12, mx, my, 95);
-      moonGrad.addColorStop(0, theme === 'fortress' ? 'rgba(190, 145, 255, 0.9)' : 'rgba(210, 240, 255, 0.92)');
-      moonGrad.addColorStop(0.4, 'rgba(130, 195, 255, 0.25)');
+      moonGrad.addColorStop(0, theme === 'fortress' ? 'rgba(229, 19, 43, 0.85)' : 'rgba(205, 224, 242, 0.9)');
+      moonGrad.addColorStop(0.4, theme === 'fortress' ? 'rgba(180, 20, 45, 0.25)' : 'rgba(155, 196, 226, 0.22)');
       moonGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = moonGrad;
       ctx.beginPath();
@@ -226,31 +226,31 @@ export class Renderer {
     }
 
     const topColors = {
-      ruins: '#2b3e66',
-      temple: '#3d305e',
-      underground: '#1f3b4d',
-      fortress: '#3b2b6b'
+      ruins: '#262b38',
+      temple: '#331c24',
+      underground: '#1e2836',
+      fortress: '#381822'
     };
     const bodyColors = {
-      ruins: '#141d33',
-      temple: '#1d162e',
-      underground: '#0f1d28',
-      fortress: '#191330'
+      ruins: '#0e1017',
+      temple: '#140c10',
+      underground: '#0b0f16',
+      fortress: '#120a10'
     };
 
-    ctx.fillStyle = bodyColors[theme] || '#141d33';
+    ctx.fillStyle = bodyColors[theme] || '#0e1017';
     ctx.fillRect(p.x, p.y, p.w, p.h);
 
     // Top stone rim
-    ctx.fillStyle = topColors[theme] || '#2b3e66';
+    ctx.fillStyle = topColors[theme] || '#262b38';
     ctx.fillRect(p.x, p.y, p.w, Math.min(8, p.h));
 
     // Moving or disappearing rune accent
     if (p.type === 'moving') {
-      ctx.fillStyle = '#56e0ff';
+      ctx.fillStyle = '#9bc4e2';
       ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 3);
     } else if (p.type === 'disappearing') {
-      ctx.fillStyle = '#ffd166';
+      ctx.fillStyle = '#e5132b';
       ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 3);
     }
 
@@ -321,7 +321,7 @@ export class Renderer {
     ctx.save();
     const cx = exit.x + exit.w / 2;
     const cy = exit.y + exit.h / 2;
-    const color = exit.unlocked ? '#56e0ff' : '#7b5299';
+    const color = exit.unlocked ? '#9bc4e2' : '#e5132b';
     ctx.shadowColor = color;
     ctx.shadowBlur = exit.unlocked ? 24 : 8;
 
@@ -442,8 +442,8 @@ export class Renderer {
     ctx.save();
     const cx = orb.x + orb.w / 2;
     const cy = orb.y + orb.h / 2 + Math.sin(orb.bob) * 3.5;
-    ctx.fillStyle = '#56e0ff';
-    ctx.shadowColor = '#56e0ff';
+    ctx.fillStyle = '#9bc4e2';
+    ctx.shadowColor = '#9bc4e2';
     ctx.shadowBlur = 16;
     ctx.beginPath();
     ctx.arc(cx, cy, 8, 0, Math.PI * 2);
@@ -503,18 +503,18 @@ export function renderEndingCanvas(canvas, time) {
 
   // Night sky backdrop
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#0a0f26');
-  grad.addColorStop(1, '#1a1438');
+  grad.addColorStop(0, '#05060a');
+  grad.addColorStop(1, '#1a0a10');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
   // Ground stone
-  ctx.fillStyle = '#252a48';
+  ctx.fillStyle = '#181a24';
   ctx.fillRect(0, h - 24, w, 24);
 
   // Glowing harmony aura
   const aura = ctx.createRadialGradient(w / 2, h - 46, 8, w / 2, h - 46, 95);
-  aura.addColorStop(0, 'rgba(86, 224, 255, 0.35)');
+  aura.addColorStop(0, 'rgba(229, 19, 43, 0.32)');
   aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = aura;
   ctx.fillRect(0, 0, w, h);

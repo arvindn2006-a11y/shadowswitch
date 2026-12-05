@@ -57,12 +57,12 @@ export class ParticleSystem {
   }
 
   emitSwitchBurst(x1, y1, x2, y2) {
-    // Dissolve player into dark + cyan particles
+    // Dissolve player into dark + silver-blue particles
     this.emit({
       x: x1,
       y: y1,
       count: 26,
-      color: '#56e0ff',
+      color: '#9bc4e2',
       speedMin: 50,
       speedMax: 210,
       sizeMin: 2.5,
@@ -75,7 +75,7 @@ export class ParticleSystem {
       x: x1,
       y: y1,
       count: 18,
-      color: '#1b1433',
+      color: '#111218',
       speedMin: 30,
       speedMax: 130,
       sizeMin: 4,
@@ -85,14 +85,14 @@ export class ParticleSystem {
       gravity: 20,
       glow: false
     });
-    this.emitWave(x1, y1, '#9d6bff', 95, 0.45);
+    this.emitWave(x1, y1, '#e5132b', 95, 0.45);
 
     // Reform at target
     this.emit({
       x: x2,
       y: y2,
       count: 28,
-      color: '#9d6bff',
+      color: '#e5132b',
       speedMin: 60,
       speedMax: 220,
       sizeMin: 2.5,
@@ -101,7 +101,7 @@ export class ParticleSystem {
       lifeMax: 0.75,
       gravity: -40
     });
-    this.emitWave(x2, y2, '#56e0ff', 105, 0.48);
+    this.emitWave(x2, y2, '#9bc4e2', 105, 0.48);
 
     // Trail particles along the exchange line
     const steps = 12;
@@ -113,7 +113,7 @@ export class ParticleSystem {
         x: tx,
         y: ty,
         count: 2,
-        color: i % 2 === 0 ? '#56e0ff' : '#9d6bff',
+        color: i % 2 === 0 ? '#9bc4e2' : '#e5132b',
         speedMin: 10,
         speedMax: 45,
         sizeMin: 2,
