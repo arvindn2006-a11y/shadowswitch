@@ -1,0 +1,376 @@
+import { aabbOverlap } from './Physics.js';
+
+export class Platform {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w;
+    this.h = cfg.h;
+    this.type = cfg.type || 'solid'; // 'solid' | 'moving' | 'disappearing'
+    this.dx = 0;
+    this.dy = 0;
+
+    // Moving platform
+    this.startX = cfg.x;
+    this.startY = cfg.y;
+    this.endX = cfg.endX ?? cfg.x;
+    this.endY = cfg.endY ?? cfg.y;
+    this.speed = cfg.speed ?? 1.2;
+    this.phase = cfg.phase ?? 0;
+
+    // Disappearing platform
+    this.cycleOn = cfg.cycleOn ?? 2.8;
+    this.cycleOff = cfg.cycleOff ?? 1.8;
+    this.timer = cfg.offset ?? 0;
+    this.active = true;
+    this.warning = false;
+  }
+
+  update(dt) {
+    this.dx = 0;
+    this.dy = 0;
+
+    if (this.type === 'moving') {
+      const prevX = this.x;
+      const prevY = this.y;
+      this.phase += dt * this.speed;
+      const t = 0.5 - 0.5 * Math.cos(this.phase);
+      this.x = this.startX + (this.endX - this.startX) * t;
+      this.y = this.startY + (this.endY - this.startY) * t;
+      this.dx = this.x - prevX;
+      this.dy = this.y - prevY;
+    } else if (this.type === 'disappearing') {
+      const total = this.cycleOn + this.cycleOff;
+      this.timer = (this.timer + dt) % total;
+      this.active = this.timer < this.cycleOn;
+      this.warning = this.active && this.timer > this.cycleOn - 0.75;
+    }
+  }
+}
+
+export class PressurePlate {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w ?? 48;
+    this.h = 10;
+    this.pressed = false;
+    this.wasPressed = false;
+  }
+
+  update(player, shadows) {
+    this.wasPressed = this.pressed;
+    const zone = { x: this.x, y: this.y - 8, w: this.w, h: this.h + 8 };
+    let active = aabbOverlap(player, zone);
+    if (!active) {
+      for (const s of shadows) {
+        if (s.visible && aabbOverlap(s, zone)) {
+          active = true;
+          break;
+        }
+      }
+    }
+    this.pressed = active;
+    return this.pressed && !this.wasPressed;
+  }
+}
+
+export class LightSwitch {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 24;
+    this.h = 34;
+    this.active = cfg.initialActive ?? false;
+    this.cooldown = 0;
+    this.targetIds = cfg.targetIds || [];
+  }
+
+  update(dt, player, shadows) {
+    if (this.cooldown > 0) this.cooldown -= dt;
+    if (this.cooldown > 0) return false;
+
+    let touched = aabbOverlap(player, this);
+    if (!touched) {
+      for (const s of shadows) {
+        if (s.visible && aabbOverlap(s, this)) {
+          touched = true;
+          break;
+        }
+      }
+    }
+
+    if (touched) {
+      this.active = !this.active;
+      this.cooldown = 0.85;
+      return true;
+    }
+    return false;
+  }
+}
+
+export class MechanicalDoor {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w ?? 26;
+    this.h = cfg.h ?? 96;
+    this.closedH = this.h;
+    this.open = false;
+    this.openProgress = 0;
+    this.triggerIds = cfg.triggerIds || [];
+    this.requireAll = cfg.requireAll ?? true;
+    this.timedDuration = cfg.timedDuration ?? 0;
+    this.openTimer = 0;
+  }
+
+  update(dt, triggerStates) {
+    let shouldOpen = false;
+    if (this.triggerIds.length > 0) {
+      shouldOpen = this.requireAll
+        ? this.triggerIds.every((id) => !!triggerStates[id])
+        : this.triggerIds.some((id) => !!triggerStates[id]);
+    }
+
+    if (this.timedDuration > 0) {
+      if (shouldOpen) {
+        this.openTimer = this.timedDuration;
+      } else if (this.openTimer > 0) {
+        this.openTimer = Math.max(0, this.openTimer - dt);
+      }
+      shouldOpen = this.openTimer > 0;
+    }
+
+    const wasOpen = this.open;
+    this.open = shouldOpen;
+    const target = this.open ? 1 : 0;
+    this.openProgress += (target - this.openProgress) * Math.min(1, dt * 8);
+    return this.open !== wasOpen;
+  }
+}
+
+export class LightSource {
+  constructor(cfg) {
+    this.id = cfg.id;
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.baseX = cfg.x;
+    this.baseY = cfg.y;
+    this.radius = cfg.radius ?? 240;
+    this.angle = cfg.angle ?? Math.PI * 0.5;
+    this.baseAngle = this.angle;
+    this.spread = cfg.spread ?? 0.45;
+    this.type = cfg.type || 'ambient'; // 'ambient' | 'spotlight' | 'rotating' | 'sweeping'
+    this.speed = cfg.speed ?? 1.1;
+    this.sweepRange = cfg.sweepRange ?? 0.55;
+    this.moveRangeX = cfg.moveRangeX ?? 0;
+    this.color = cfg.color || 'rgba(130, 210, 255, 0.28)';
+    this.enabled = cfg.enabled ?? true;
+    this.toggleById = cfg.toggleById || null;
+    this.altAngle = cfg.altAngle ?? null;
+    this.shadowLandingPoints = cfg.shadowLandingPoints || null;
+    this.time = cfg.phase ?? 0;
+  }
+
+  update(dt, triggerStates) {
+    this.time += dt;
+    if (this.toggleById && triggerStates[this.toggleById] !== undefined) {
+      if (this.altAngle !== null) {
+        const targetAngle = triggerStates[this.toggleById] ? this.altAngle : this.baseAngle;
+        this.angle += (targetAngle - this.angle) * Math.min(1, dt * 5);
+      } else {
+        this.enabled = !!triggerStates[this.toggleById];
+      }
+    }
+
+    if (this.type === 'rotating') {
+      this.angle = this.baseAngle + Math.sin(this.time * this.speed) * this.sweepRange;
+    } else if (this.type === 'sweeping') {
+      this.x = this.baseX + Math.sin(this.time * this.speed) * this.moveRangeX;
+    }
+  }
+
+  getProjectedShadowPos(player, level) {
+    // Project along the spotlight angle to find a platform surface
+    if (this.shadowLandingPoints && this.shadowLandingPoints.length > 0) {
+      // Pick the landing point closest to the ray direction
+      let best = null;
+      let bestDot = -Infinity;
+      const rx = Math.cos(this.angle);
+      const ry = Math.sin(this.angle);
+      for (const pt of this.shadowLandingPoints) {
+        const dx = pt.x - this.x;
+        const dy = pt.y - this.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const dot = (dx / len) * rx + (dy / len) * ry;
+        if (dot > bestDot) {
+          bestDot = dot;
+          best = pt;
+        }
+      }
+      if (best && bestDot > 0.72) {
+        return { x: best.x - 14, y: best.y - 44 };
+      }
+      return null;
+    }
+
+    // Raycast downward along beam
+    const targetX = this.x + Math.cos(this.angle) * (this.radius * 0.68);
+    let bestY = null;
+    for (const p of level.platforms) {
+      if (p.type === 'disappearing' && !p.active) continue;
+      if (targetX >= p.x + 14 && targetX <= p.x + p.w - 14 && p.y > this.y) {
+        if (bestY === null || p.y < bestY) {
+          bestY = p.y;
+        }
+      }
+    }
+    if (bestY !== null) {
+      return { x: targetX - 14, y: bestY - 44 };
+    }
+    return null;
+  }
+}
+
+export class Hazard {
+  constructor(cfg) {
+    this.type = cfg.type || 'spikes'; // 'spikes' | 'blade'
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w ?? 48;
+    this.h = cfg.h ?? 18;
+    this.radius = cfg.radius ?? 20;
+    this.baseX = cfg.x;
+    this.baseY = cfg.y;
+    this.moveX = cfg.moveX ?? 0;
+    this.moveY = cfg.moveY ?? 0;
+    this.speed = cfg.speed ?? 2;
+    this.angle = 0;
+    this.time = cfg.phase ?? 0;
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.angle += dt * 5.5;
+    if (this.type === 'blade') {
+      this.x = this.baseX + Math.sin(this.time * this.speed) * this.moveX;
+      this.y = this.baseY + Math.cos(this.time * this.speed) * this.moveY;
+    }
+  }
+
+  getHitbox() {
+    if (this.type === 'blade') {
+      return {
+        x: this.x - this.radius * 0.72,
+        y: this.y - this.radius * 0.72,
+        w: this.radius * 1.44,
+        h: this.radius * 1.44
+      };
+    }
+    return { x: this.x + 4, y: this.y + 4, w: this.w - 8, h: this.h - 4 };
+  }
+}
+
+export class Enemy {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 28;
+    this.h = 38;
+    this.minX = cfg.minX ?? cfg.x - 70;
+    this.maxX = cfg.maxX ?? cfg.x + 70;
+    this.speed = cfg.speed ?? 95;
+    this.dir = 1;
+    this.anim = Math.random() * Math.PI * 2;
+  }
+
+  update(dt) {
+    this.anim += dt * 5;
+    this.x += this.dir * this.speed * dt;
+    if (this.x <= this.minX) {
+      this.x = this.minX;
+      this.dir = 1;
+    } else if (this.x + this.w >= this.maxX) {
+      this.x = this.maxX - this.w;
+      this.dir = -1;
+    }
+  }
+}
+
+export class Crystal {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 20;
+    this.h = 24;
+    this.collected = false;
+    this.bob = Math.random() * Math.PI * 2;
+  }
+
+  update(dt) {
+    this.bob += dt * 3.5;
+  }
+}
+
+export class EnergyOrb {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 22;
+    this.h = 22;
+    this.amount = cfg.amount ?? 40;
+    this.available = true;
+    this.respawnTime = cfg.respawnTime ?? 7;
+    this.timer = 0;
+    this.bob = Math.random() * Math.PI * 2;
+  }
+
+  update(dt) {
+    this.bob += dt * 4;
+    if (!this.available && this.respawnTime > 0) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        this.available = true;
+      }
+    }
+  }
+
+  consume() {
+    this.available = false;
+    this.timer = this.respawnTime;
+  }
+}
+
+export class Checkpoint {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 26;
+    this.h = 42;
+    this.activated = false;
+  }
+}
+
+export class ExitPortal {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = 48;
+    this.h = 68;
+    this.requiredTriggers = cfg.requiredTriggers || [];
+    this.unlocked = this.requiredTriggers.length === 0;
+    this.spin = 0;
+  }
+
+  update(dt, triggerStates) {
+    this.spin += dt * 2.8;
+    if (this.requiredTriggers.length === 0) {
+      this.unlocked = true;
+    } else {
+      this.unlocked = this.requiredTriggers.every((id) => !!triggerStates[id]);
+    }
+  }
+}

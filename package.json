@@ -1,0 +1,15 @@
+{
+  "name": "shadow-switch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SHADOW SWITCH - Atmospheric 2D shadow-puzzle platformer",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

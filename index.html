@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070912" />
+  <title>SHADOW SWITCH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game HUD Overlay -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-group hud-left">
+          <div class="hud-badge">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level" class="hud-value">1 - The First Shadow</span>
+          </div>
+          <div class="hud-bars">
+            <div class="bar-row">
+              <span class="bar-icon">♥</span>
+              <div class="bar-track health-track">
+                <div id="hud-health-fill" class="bar-fill health-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-health-text" class="bar-text">3/3</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-icon">◈</span>
+              <div class="bar-track energy-track">
+                <div id="hud-energy-fill" class="bar-fill energy-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-energy-text" class="bar-text">100/100</span>
+            </div>
+            <div class="bar-row cooldown-row">
+              <span class="bar-icon">⟳</span>
+              <div class="bar-track cooldown-track">
+                <div id="hud-cooldown-fill" class="bar-fill cooldown-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-cooldown-text" class="bar-text">READY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-objective-box">
+            <span class="hud-label">OBJECTIVE</span>
+            <span id="hud-objective" class="hud-objective-text">Reach the Exit Portal</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value mono">00:00</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">CRYSTALS</span>
+            <span id="hud-crystals" class="hud-value mono">0/0</span>
+          </div>
+          <button id="btn-hud-restart" class="hud-icon-btn" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+          <button id="btn-hud-pause" class="hud-icon-btn" title="Pause (Esc)" aria-label="Pause Game">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Subtle contextual toast -->
+      <div id="hud-toast" class="hud-toast hidden"></div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="touch-btn-left" class="touch-btn move-btn" aria-label="Move Left">◀</button>
+        <button id="touch-btn-right" class="touch-btn move-btn" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-btn-switch" class="touch-btn switch-btn" aria-label="Shadow Switch">
+          <span class="touch-btn-glyph">◈</span>
+          <span class="touch-btn-sub">SWITCH</span>
+        </button>
+        <button id="touch-btn-jump" class="touch-btn jump-btn" aria-label="Jump">▲</button>
+      </div>
+    </div>
+
+    <!-- UI Screens Overlay -->
+    <div id="ui-overlay" class="ui-overlay">
+      <!-- Opening Cinematic Logo -->
+      <div id="screen-intro" class="screen screen-intro active">
+        <div class="intro-content">
+          <div class="intro-emblem">◈</div>
+          <h1 class="intro-title">SHADOW SWITCH</h1>
+          <p class="intro-subtitle">WHERE LIGHT BENDS, SHADOWS AWAKEN</p>
+          <button id="btn-intro-enter" class="btn btn-primary btn-glow">ENTER THE RUINS</button>
+        </div>
+      </div>
+
+      <!-- Main Menu -->
+      <div id="screen-menu" class="screen screen-menu">
+        <div class="menu-panel">
+          <div class="game-logo">
+            <span class="logo-sigil">◈</span>
+            <h1>SHADOW SWITCH</h1>
+            <p class="tagline">Master the Ancient Art of Position Exchange</p>
+          </div>
+          <nav class="menu-nav">
+            <button id="btn-play" class="btn btn-primary btn-lg">PLAY</button>
+            <button id="btn-level-select" class="btn btn-secondary">LEVEL SELECTION</button>
+            <button id="btn-how-to-play" class="btn btn-secondary">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-secondary">SETTINGS</button>
+            <button id="btn-credits" class="btn btn-secondary">CREDITS</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Level Selection -->
+      <div id="screen-levels" class="screen screen-modal">
+        <div class="modal-card modal-wide">
+          <div class="modal-header">
+            <h2>SELECT TRIAL</h2>
+            <button class="btn-close" data-back="menu">✕</button>
+          </div>
+          <div id="level-cards-grid" class="level-cards-grid"></div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How To Play -->
+      <div id="screen-howto" class="screen screen-modal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>HOW TO PLAY</h2>
+            <button class="btn-close" data-back="menu">✕</button>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <h3>MOVEMENT</h3>
+              <p><strong>A / D</strong> or <strong>Arrow Keys</strong> to move left and right.</p>
+              <p><strong>W / Up / Space</strong> to jump across ledges.</p>
+              <p>On mobile, use the on-screen directional and jump buttons.</p>
+            </div>
+            <div class="howto-card">
+              <h3>SHADOW SWITCH</h3>
+              <p>Your living shadow moves and reacts to ancient light sources.</p>
+              <p>Aim with the <strong>Mouse</strong> (or tap a shadow) to select a target, then press <strong>E</strong> (or the <strong>SWITCH</strong> button) to instantly swap positions!</p>
+            </div>
+            <div class="howto-card">
+              <h3>RULES &amp; ENERGY</h3>
+              <p>You cannot switch into solid walls, locked doors, or spikes — invalid targets glow crimson and cost no energy.</p>
+              <p>Manage your <strong>Shadow Energy</strong> carefully and collect glowing orbs to recharge.</p>
+            </div>
+            <div class="howto-card">
+              <h3>MECHANISMS</h3>
+              <p>Both you and your shadow can weigh down <strong>Pressure Plates</strong> and trigger <strong>Light Switches</strong> to open mechanical doors.</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" data-back="menu">GOT IT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="screen-settings" class="screen screen-modal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>SETTINGS</h2>
+            <button id="btn-settings-close" class="btn-close">✕</button>
+          </div>
+          <div class="settings-list">
+            <div class="setting-item">
+              <label for="setting-music">Music Volume</label>
+              <input id="setting-music" type="range" min="0" max="100" value="65" />
+              <span id="setting-music-val" class="mono">65%</span>
+            </div>
+            <div class="setting-item">
+              <label for="setting-sfx">SFX Volume</label>
+              <input id="setting-sfx" type="range" min="0" max="100" value="80" />
+              <span id="setting-sfx-val" class="mono">80%</span>
+            </div>
+            <div class="setting-item">
+              <label for="setting-mute">Mute All Audio</label>
+              <input id="setting-mute" type="checkbox" />
+            </div>
+            <div class="setting-item">
+              <label for="setting-touch">Force Touch Controls</label>
+              <input id="setting-touch" type="checkbox" />
+            </div>
+            <div class="setting-item">
+              <label>Reset Saved Progress</label>
+              <button id="btn-reset-progress" class="btn btn-danger btn-sm">RESET SAVE</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-settings-back" class="btn btn-primary">DONE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits -->
+      <div id="screen-credits" class="screen screen-modal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>CREDITS</h2>
+            <button class="btn-close" data-back="menu">✕</button>
+          </div>
+          <div class="credits-body">
+            <p class="credits-title">SHADOW SWITCH</p>
+            <p>Crafted with HTML5 Canvas 2D, Procedural Lighting &amp; Web Audio Synthesis.</p>
+            <p><strong>Core Concept:</strong> Swap positions with a living shadow across four ancient trials.</p>
+            <p class="credits-note">All visuals, physics, animations, and sound effects are generated in real time.</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-back="menu">BACK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Interlude -->
+      <div id="screen-story" class="screen screen-story">
+        <div class="story-card">
+          <span id="story-chapter" class="story-chapter">CHAPTER I</span>
+          <h2 id="story-title">Discover the Shadow</h2>
+          <p id="story-text"></p>
+          <button id="btn-story-continue" class="btn btn-primary btn-glow">BEGIN TRIAL</button>
+        </div>
+      </div>
+
+      <!-- Pause Menu -->
+      <div id="screen-pause" class="screen screen-modal">
+        <div class="modal-card modal-narrow">
+          <div class="modal-header">
+            <h2>PAUSED</h2>
+          </div>
+          <div class="menu-nav">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">RESTART LEVEL</button>
+            <button id="btn-pause-settings" class="btn btn-secondary">SETTINGS</button>
+            <button id="btn-pause-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Screen (Levels 1-3) -->
+      <div id="screen-victory" class="screen screen-modal">
+        <div class="modal-card modal-narrow">
+          <div class="victory-header">
+            <span class="victory-badge">TRIAL COMPLETE</span>
+            <h2 id="victory-level-name">Level Complete</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box"><span>SCORE</span><strong id="vic-score" class="mono">0</strong></div>
+            <div class="stat-box"><span>TIME</span><strong id="vic-time" class="mono">00:00</strong></div>
+            <div class="stat-box"><span>ENERGY LEFT</span><strong id="vic-energy" class="mono">0</strong></div>
+            <div class="stat-box"><span>RATING</span><strong id="vic-rating" class="rating-gold">S</strong></div>
+          </div>
+          <div class="menu-nav">
+            <button id="btn-next-level" class="btn btn-primary btn-glow">NEXT LEVEL</button>
+            <button id="btn-replay-level" class="btn btn-secondary">REPLAY</button>
+            <button id="btn-victory-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Failure Screen -->
+      <div id="screen-failure" class="screen screen-modal">
+        <div class="modal-card modal-narrow">
+          <div class="failure-header">
+            <span class="failure-badge">SHADOW SEVERED</span>
+            <h2 id="failure-reason">You fell into the abyss.</h2>
+          </div>
+          <div class="menu-nav">
+            <button id="btn-retry-checkpoint" class="btn btn-primary">RETRY</button>
+            <button id="btn-fail-restart" class="btn btn-secondary">RESTART LEVEL</button>
+            <button id="btn-fail-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Victory Screen (Level 4 Ending) -->
+      <div id="screen-ending" class="screen screen-modal">
+        <div class="modal-card">
+          <div class="ending-header">
+            <span class="ending-crown">◈ MASTER OF SHADOWS ◈</span>
+            <h2>YOU ESCAPED THE SHADOW FORTRESS</h2>
+            <p class="ending-sub">Light and shadow now walk in harmony as one.</p>
+          </div>
+          <div class="ending-stage">
+            <canvas id="ending-canvas" width="420" height="140"></canvas>
+          </div>
+          <div class="stats-grid stats-grid-3">
+            <div class="stat-box"><span>FINAL SCORE</span><strong id="end-score" class="mono">0</strong></div>
+            <div class="stat-box"><span>TOTAL TIME</span><strong id="end-time" class="mono">00:00</strong></div>
+            <div class="stat-box"><span>CRYSTALS</span><strong id="end-crystals" class="mono">0/0</strong></div>
+            <div class="stat-box"><span>SWITCHES</span><strong id="end-switches" class="mono">0</strong></div>
+            <div class="stat-box"><span>ACCURACY</span><strong id="end-accuracy" class="mono">100%</strong></div>
+            <div class="stat-box"><span>RATING</span><strong id="end-rating" class="rating-gold">S+</strong></div>
+          </div>
+          <div class="menu-nav menu-nav-row">
+            <button id="btn-play-again" class="btn btn-primary btn-glow">PLAY AGAIN</button>
+            <button id="btn-ending-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

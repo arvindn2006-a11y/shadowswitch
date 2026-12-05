@@ -1,0 +1,751 @@
+import { StorageManager } from '../engine/StorageManager.js';
+import { AudioEngine } from '../engine/AudioEngine.js';
+import { InputManager } from '../engine/InputManager.js';
+import { ParticleSystem } from '../engine/ParticleSystem.js';
+import { LightingSystem } from '../engine/LightingSystem.js';
+import { Player } from './Player.js';
+import { aabbOverlap } from './Physics.js';
+import { createLevel, LEVEL_META } from './LevelData.js';
+import { Renderer, renderEndingCanvas } from './Renderer.js';
+
+export class GameEngine {
+  constructor() {
+    this.canvas = document.getElementById('game-canvas');
+    this.ctx = this.canvas.getContext('2d');
+
+    this.storage = new StorageManager();
+    this.audio = new AudioEngine(this.storage.getSettings());
+    this.input = new InputManager(this.canvas);
+    this.particles = new ParticleSystem();
+    this.lighting = new LightingSystem();
+    this.renderer = new Renderer(this.lighting);
+
+    this.state = 'INTRO'; // INTRO, MENU, LEVELS, HOWTO, SETTINGS, CREDITS, STORY, PLAYING, PAUSED, VICTORY, FAILURE, ENDING
+    this.prevMenuState = 'MENU';
+    this.currentLevelId = 1;
+    this.level = null;
+    this.player = null;
+    this.selectedShadow = null;
+
+    this.camera = { x: 0, y: 0 };
+    this.viewW = window.innerWidth;
+    this.viewH = window.innerHeight;
+    this.worldTime = 0;
+
+    // Gameplay metrics
+    this.energy = 100;
+    this.cooldown = 0;
+    this.score = 0;
+    this.levelTime = 0;
+    this.crystalsCollected = 0;
+    this.switchAttempts = 0;
+    this.switchSuccesses = 0;
+
+    // Campaign totals for Level 4 Ending
+    this.campaignStats = {
+      totalScore: 0,
+      totalTime: 0,
+      totalCrystals: 0,
+      possibleCrystals: 0,
+      switches: 0,
+      attempts: 0
+    };
+
+    this.toastTimer = 0;
+    this.lastFrameTime = performance.now();
+
+    this.setupCallbacks();
+    this.bindUI();
+    this.handleResize();
+    window.addEventListener('resize', () => this.handleResize());
+    this.updateTouchVisibility();
+    this.showScreen('screen-intro');
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  setupCallbacks() {
+    this.input.onAnyInteraction = () => {
+      this.audio.unlock();
+    };
+
+    this.input.onCanvasClick = (sx, sy) => {
+      if (this.state !== 'PLAYING' || !this.level) return;
+      const wx = sx + this.camera.x;
+      const wy = sy + this.camera.y;
+      // Find clicked shadow target
+      let clicked = null;
+      let bestDist = 52;
+      for (const s of this.level.shadows) {
+        if (!s.visible) continue;
+        const sc = s.getCenter();
+        const d = Math.hypot(wx - sc.x, wy - sc.y);
+        if (d < bestDist) {
+          bestDist = d;
+          clicked = s;
+        }
+      }
+      if (clicked) {
+        this.selectedShadow = clicked;
+        this.attemptShadowSwitch();
+      }
+    };
+  }
+
+  handleResize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.viewW = window.innerWidth;
+    this.viewH = window.innerHeight;
+    this.canvas.width = Math.floor(this.viewW * dpr);
+    this.canvas.height = Math.floor(this.viewH * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.updateTouchVisibility();
+  }
+
+  updateTouchVisibility() {
+    const el = document.getElementById('touch-controls');
+    if (!el) return;
+    const isTouchDevice =
+      'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
+    const forceTouch = this.storage.getSettings().forceTouch;
+    const show = this.state === 'PLAYING' && (isTouchDevice || forceTouch);
+    el.classList.toggle('hidden', !show);
+  }
+
+  showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+    if (screenId) {
+      document.getElementById(screenId)?.classList.add('active');
+    }
+    const hud = document.getElementById('hud');
+    if (hud) {
+      hud.classList.toggle('hidden', this.state !== 'PLAYING');
+    }
+    this.updateTouchVisibility();
+  }
+
+  showToast(msg, duration = 2.4) {
+    const el = document.getElementById('hud-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    this.toastTimer = duration;
+  }
+
+  bindUI() {
+    const onClick = (id, fn) => {
+      document.getElementById(id)?.addEventListener('click', () => {
+        this.audio.unlock();
+        fn();
+      });
+    };
+
+    onClick('btn-intro-enter', () => {
+      this.audio.playIntroChime();
+      this.audio.startMusic('menu');
+      this.state = 'MENU';
+      this.showScreen('screen-menu');
+    });
+
+    onClick('btn-play', () => {
+      const nextUnlocked = this.storage.data.unlockedLevel || 1;
+      this.startStoryForLevel(nextUnlocked);
+    });
+
+    onClick('btn-level-select', () => {
+      this.renderLevelCards();
+      this.state = 'LEVELS';
+      this.showScreen('screen-levels');
+    });
+
+    onClick('btn-how-to-play', () => {
+      this.state = 'HOWTO';
+      this.showScreen('screen-howto');
+    });
+
+    onClick('btn-settings', () => {
+      this.prevMenuState = 'MENU';
+      this.syncSettingsUI();
+      this.state = 'SETTINGS';
+      this.showScreen('screen-settings');
+    });
+
+    onClick('btn-credits', () => {
+      this.state = 'CREDITS';
+      this.showScreen('screen-credits');
+    });
+
+    document.querySelectorAll('[data-back="menu"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.state = 'MENU';
+        this.showScreen('screen-menu');
+      });
+    });
+
+    const closeSettings = () => {
+      if (this.prevMenuState === 'PAUSED') {
+        this.state = 'PAUSED';
+        this.showScreen('screen-pause');
+      } else {
+        this.state = 'MENU';
+        this.showScreen('screen-menu');
+      }
+    };
+    onClick('btn-settings-close', closeSettings);
+    onClick('btn-settings-back', closeSettings);
+
+    // Settings inputs
+    const musicSlider = document.getElementById('setting-music');
+    const sfxSlider = document.getElementById('setting-sfx');
+    const muteCheck = document.getElementById('setting-mute');
+    const touchCheck = document.getElementById('setting-touch');
+
+    musicSlider?.addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      document.getElementById('setting-music-val').textContent = `${e.target.value}%`;
+      this.storage.updateSettings({ musicVolume: v });
+      this.audio.updateSettings(this.storage.getSettings());
+    });
+
+    sfxSlider?.addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      document.getElementById('setting-sfx-val').textContent = `${e.target.value}%`;
+      this.storage.updateSettings({ sfxVolume: v });
+      this.audio.updateSettings(this.storage.getSettings());
+    });
+
+    muteCheck?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ muted: e.target.checked });
+      this.audio.updateSettings(this.storage.getSettings());
+    });
+
+    touchCheck?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ forceTouch: e.target.checked });
+      this.updateTouchVisibility();
+    });
+
+    onClick('btn-reset-progress', () => {
+      this.storage.reset();
+      this.syncSettingsUI();
+      this.showToast('Progress reset');
+    });
+
+    // Story continue
+    onClick('btn-story-continue', () => {
+      this.startLevel(this.currentLevelId);
+    });
+
+    // HUD & Pause buttons
+    onClick('btn-hud-pause', () => this.pauseGame());
+    onClick('btn-hud-restart', () => this.startLevel(this.currentLevelId));
+    onClick('btn-resume', () => this.resumeGame());
+    onClick('btn-pause-restart', () => this.startLevel(this.currentLevelId));
+    onClick('btn-pause-settings', () => {
+      this.prevMenuState = 'PAUSED';
+      this.syncSettingsUI();
+      this.state = 'SETTINGS';
+      this.showScreen('screen-settings');
+    });
+    onClick('btn-pause-menu', () => this.returnToMenu());
+
+    // Victory buttons
+    onClick('btn-next-level', () => {
+      if (this.currentLevelId < 4) {
+        this.startStoryForLevel(this.currentLevelId + 1);
+      }
+    });
+    onClick('btn-replay-level', () => this.startLevel(this.currentLevelId));
+    onClick('btn-victory-menu', () => this.returnToMenu());
+
+    // Failure buttons
+    onClick('btn-retry-checkpoint', () => this.retryFromCheckpoint());
+    onClick('btn-fail-restart', () => this.startLevel(this.currentLevelId));
+    onClick('btn-fail-menu', () => this.returnToMenu());
+
+    // Ending buttons
+    onClick('btn-play-again', () => {
+      this.campaignStats = { totalScore: 0, totalTime: 0, totalCrystals: 0, possibleCrystals: 0, switches: 0, attempts: 0 };
+      this.startStoryForLevel(1);
+    });
+    onClick('btn-ending-menu', () => this.returnToMenu());
+  }
+
+  syncSettingsUI() {
+    const s = this.storage.getSettings();
+    const mVal = Math.round(s.musicVolume * 100);
+    const sVal = Math.round(s.sfxVolume * 100);
+    document.getElementById('setting-music').value = mVal;
+    document.getElementById('setting-music-val').textContent = `${mVal}%`;
+    document.getElementById('setting-sfx').value = sVal;
+    document.getElementById('setting-sfx-val').textContent = `${sVal}%`;
+    document.getElementById('setting-mute').checked = s.muted;
+    document.getElementById('setting-touch').checked = s.forceTouch;
+  }
+
+  renderLevelCards() {
+    const grid = document.getElementById('level-cards-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    for (const meta of LEVEL_META) {
+      const unlocked = this.storage.isLevelUnlocked(meta.id);
+      const rec = this.storage.getLevelRecord(meta.id);
+      const card = document.createElement('div');
+      card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
+      card.innerHTML = `
+        <div class="level-art" style="background: ${meta.cardGradient}">
+          <span>LEVEL ${meta.id}</span>
+        </div>
+        <div class="level-card-body">
+          <div class="level-card-title">${meta.name}</div>
+          <div class="level-card-meta">
+            <span>${meta.difficulty}</span>
+            <span>${rec.bestScore ? `Best: ${rec.bestScore}` : '—'}</span>
+          </div>
+          <div class="level-card-status">${
+            !unlocked ? '🔒 Locked' : rec.completed ? `✓ Completed (${rec.rating || 'A'})` : 'Available'
+          }</div>
+          <button class="btn btn-sm ${unlocked ? 'btn-primary' : 'btn-secondary'}" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? 'PLAY' : 'LOCKED'}
+          </button>
+        </div>
+      `;
+      if (unlocked) {
+        card.querySelector('button').addEventListener('click', () => {
+          this.audio.unlock();
+          this.startStoryForLevel(meta.id);
+        });
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  startStoryForLevel(levelId) {
+    this.currentLevelId = levelId;
+    const meta = LEVEL_META.find((m) => m.id === levelId) || LEVEL_META[0];
+    document.getElementById('story-chapter').textContent = meta.chapter;
+    document.getElementById('story-title').textContent = meta.storyTitle;
+    document.getElementById('story-text').textContent = meta.storyText;
+    this.state = 'STORY';
+    this.showScreen('screen-story');
+  }
+
+  startLevel(levelId) {
+    this.currentLevelId = levelId;
+    this.level = createLevel(levelId);
+    this.player = new Player(this.level.spawn.x, this.level.spawn.y);
+    this.selectedShadow = this.level.shadows[0] || null;
+    this.particles.clear();
+
+    this.energy = this.level.maxEnergy;
+    this.cooldown = 0;
+    this.score = 0;
+    this.levelTime = 0;
+    this.crystalsCollected = 0;
+    this.switchAttempts = 0;
+    this.switchSuccesses = 0;
+
+    this.state = 'PLAYING';
+    this.audio.startMusic(this.level.theme);
+    this.showScreen(null);
+    this.updateHUD();
+  }
+
+  retryFromCheckpoint() {
+    if (!this.level || !this.player) {
+      this.startLevel(this.currentLevelId);
+      return;
+    }
+    this.player.health = this.player.maxHealth;
+    this.player.respawn();
+    this.energy = Math.max(this.energy, Math.ceil(this.level.maxEnergy * 0.6));
+    this.cooldown = 0;
+    this.state = 'PLAYING';
+    this.showScreen(null);
+  }
+
+  pauseGame() {
+    if (this.state !== 'PLAYING') return;
+    this.state = 'PAUSED';
+    this.showScreen('screen-pause');
+  }
+
+  resumeGame() {
+    if (this.state !== 'PAUSED') return;
+    this.state = 'PLAYING';
+    this.showScreen(null);
+  }
+
+  returnToMenu() {
+    this.audio.startMusic('menu');
+    this.state = 'MENU';
+    this.showScreen('screen-menu');
+  }
+
+  attemptShadowSwitch() {
+    if (!this.level || !this.player) return;
+    this.switchAttempts++;
+
+    // Pick hovered or nearest visible shadow
+    let target = this.selectedShadow;
+    if (!target || !target.visible) {
+      target = this.findBestShadowTarget();
+    }
+    if (!target || !target.visible) {
+      this.audio.playSwitchInvalid();
+      this.showToast('No visible shadow target!', 1.6);
+      return;
+    }
+
+    if (this.cooldown > 0) {
+      this.audio.playSwitchInvalid();
+      this.showToast('Shadow Switch recharging...', 1.2);
+      return;
+    }
+
+    if (this.energy < this.level.switchCost) {
+      this.audio.playSwitchInvalid();
+      this.showToast('Not enough Shadow Energy!', 1.5);
+      return;
+    }
+
+    const pc = this.player.getCenter();
+    const sc = target.getCenter();
+    const dist = Math.hypot(sc.x - pc.x, sc.y - pc.y);
+    if (dist > this.level.switchRange) {
+      this.audio.playSwitchInvalid();
+      this.showToast('Target out of range!', 1.4);
+      return;
+    }
+
+    if (!target.valid) {
+      this.audio.playSwitchInvalid();
+      this.showToast(target.invalidReason || 'Invalid switch target!', 1.6);
+      return;
+    }
+
+    // Execute instant position exchange!
+    const oldPX = this.player.x;
+    const oldPY = this.player.y;
+    const newPX = target.x;
+    const newPY = target.y;
+
+    this.player.x = newPX;
+    this.player.y = newPY;
+    this.player.vx *= 0.25;
+    this.player.vy = 0;
+    this.player.triggerSwitchAnim();
+
+    target.x = oldPX;
+    target.y = oldPY;
+    target.vx = 0;
+    target.vy = 0;
+
+    this.energy = Math.max(0, this.energy - this.level.switchCost);
+    this.cooldown = this.level.switchCooldown;
+    this.switchSuccesses++;
+    this.score += 50;
+
+    this.audio.playSwitch();
+    this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
+  }
+
+  findBestShadowTarget() {
+    if (!this.level || !this.player) return null;
+    const pc = this.player.getCenter();
+    let best = null;
+    let bestScore = Infinity;
+
+    // If mouse pointer is active, prefer shadow near pointer
+    const wx = this.input.pointer.x + this.camera.x;
+    const wy = this.input.pointer.y + this.camera.y;
+
+    for (const s of this.level.shadows) {
+      if (!s.visible) continue;
+      const sc = s.getCenter();
+      const distPlayer = Math.hypot(sc.x - pc.x, sc.y - pc.y);
+      const distMouse = this.input.pointer.active ? Math.hypot(sc.x - wx, sc.y - wy) : 9999;
+      const score = distMouse < 90 ? distMouse : distPlayer + (s.valid ? 0 : 400);
+      if (score < bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  triggerFailure(reason) {
+    this.audio.playFailure();
+    document.getElementById('failure-reason').textContent = reason;
+    this.state = 'FAILURE';
+    this.showScreen('screen-failure');
+  }
+
+  completeLevel() {
+    this.audio.playVictory();
+    const timeBonus = Math.max(0, Math.round((140 - this.levelTime) * 8));
+    const energyBonus = Math.round(this.energy * 3);
+    const finalScore = this.score + timeBonus + energyBonus + 300;
+    const accuracy =
+      this.switchAttempts > 0 ? Math.round((this.switchSuccesses / this.switchAttempts) * 100) : 100;
+
+    let rating = 'B';
+    if (finalScore >= 1200 && accuracy >= 80) rating = 'S+';
+    else if (finalScore >= 950) rating = 'S';
+    else if (finalScore >= 700) rating = 'A';
+
+    this.storage.recordLevelCompletion(this.currentLevelId, finalScore, this.levelTime, rating);
+
+    this.campaignStats.totalScore += finalScore;
+    this.campaignStats.totalTime += this.levelTime;
+    this.campaignStats.totalCrystals += this.crystalsCollected;
+    this.campaignStats.possibleCrystals += this.level.crystals.length;
+    this.campaignStats.switches += this.switchSuccesses;
+    this.campaignStats.attempts += this.switchAttempts;
+
+    if (this.currentLevelId === 4) {
+      // Show Final Ending
+      const totalAcc =
+        this.campaignStats.attempts > 0
+          ? Math.round((this.campaignStats.switches / this.campaignStats.attempts) * 100)
+          : 100;
+      document.getElementById('end-score').textContent = this.campaignStats.totalScore;
+      document.getElementById('end-time').textContent = this.formatTime(this.campaignStats.totalTime);
+      document.getElementById('end-crystals').textContent = `${this.campaignStats.totalCrystals}/${this.campaignStats.possibleCrystals}`;
+      document.getElementById('end-switches').textContent = this.campaignStats.switches;
+      document.getElementById('end-accuracy').textContent = `${totalAcc}%`;
+      document.getElementById('end-rating').textContent = rating;
+      this.state = 'ENDING';
+      this.showScreen('screen-ending');
+    } else {
+      document.getElementById('victory-level-name').textContent = `Level ${this.currentLevelId}: ${this.level.name}`;
+      document.getElementById('vic-score').textContent = finalScore;
+      document.getElementById('vic-time').textContent = this.formatTime(this.levelTime);
+      document.getElementById('vic-energy').textContent = Math.round(this.energy);
+      document.getElementById('vic-rating').textContent = rating;
+      this.state = 'VICTORY';
+      this.showScreen('screen-victory');
+    }
+  }
+
+  formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  updateHUD() {
+    if (!this.level || !this.player) return;
+    document.getElementById('hud-level').textContent = `${this.level.id} - ${this.level.name}`;
+    document.getElementById('hud-health-fill').style.width = `${(this.player.health / this.player.maxHealth) * 100}%`;
+    document.getElementById('hud-health-text').textContent = `${this.player.health}/${this.player.maxHealth}`;
+    document.getElementById('hud-energy-fill').style.width = `${(this.energy / this.level.maxEnergy) * 100}%`;
+    document.getElementById('hud-energy-text').textContent = `${Math.round(this.energy)}/${this.level.maxEnergy}`;
+
+    const cdRatio = this.cooldown <= 0 ? 1 : 1 - this.cooldown / this.level.switchCooldown;
+    document.getElementById('hud-cooldown-fill').style.width = `${cdRatio * 100}%`;
+    document.getElementById('hud-cooldown-text').textContent = this.cooldown <= 0 ? 'READY' : `${this.cooldown.toFixed(1)}s`;
+
+    document.getElementById('hud-objective').textContent = this.level.objective;
+    document.getElementById('hud-timer').textContent = this.formatTime(this.levelTime);
+    document.getElementById('hud-score').textContent = this.score;
+    document.getElementById('hud-crystals').textContent = `${this.crystalsCollected}/${this.level.crystals.length}`;
+  }
+
+  updatePlaying(dt) {
+    if (this.input.isPausePressed()) {
+      this.pauseGame();
+      return;
+    }
+    if (this.input.isRestartPressed()) {
+      this.startLevel(this.currentLevelId);
+      return;
+    }
+
+    this.levelTime += dt;
+    if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - dt);
+
+    if (this.toastTimer > 0) {
+      this.toastTimer -= dt;
+      if (this.toastTimer <= 0) {
+        document.getElementById('hud-toast')?.classList.add('hidden');
+      }
+    }
+
+    // Update platforms
+    for (const p of this.level.platforms) p.update(dt);
+
+    // Update player
+    this.player.update(dt, this.input, this.level, this.audio, this.particles);
+
+    // Update shadows
+    for (const s of this.level.shadows) {
+      s.update(dt, this.level, this.player);
+    }
+    this.selectedShadow = this.findBestShadowTarget();
+
+    // Handle Shadow Switch key / touch button
+    if (this.input.isSwitchPressed()) {
+      this.attemptShadowSwitch();
+    }
+
+    // Update plates, switches, lights, doors
+    const triggerStates = {};
+    for (const plate of this.level.plates) {
+      const justPressed = plate.update(this.player, this.level.shadows);
+      if (justPressed) this.audio.playDoor();
+      triggerStates[plate.id] = plate.pressed;
+    }
+    for (const sw of this.level.switches) {
+      const toggled = sw.update(dt, this.player, this.level.shadows);
+      if (toggled) {
+        this.audio.playDoor();
+        this.particles.emitWave(sw.x + sw.w / 2, sw.y + sw.h / 2, '#56e0ff', 65, 0.35);
+      }
+      triggerStates[sw.id] = sw.active;
+    }
+    for (const light of this.level.lights) {
+      light.update(dt, triggerStates);
+    }
+    for (const door of this.level.doors) {
+      door.update(dt, triggerStates);
+    }
+    this.level.exit.update(dt, triggerStates);
+
+    // Hazards & Enemies
+    for (const haz of this.level.hazards) {
+      haz.update(dt);
+      if (aabbOverlap(this.player, haz.getHitbox())) {
+        const dir = Math.sign(this.player.x - haz.x) || -1;
+        if (this.player.triggerDamage(dir)) {
+          this.audio.playDamage();
+          this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
+          if (this.player.health <= 0) {
+            this.triggerFailure('Struck by an ancient trap.');
+            return;
+          }
+        }
+      }
+    }
+
+    for (const enemy of this.level.enemies) {
+      enemy.update(dt);
+      if (aabbOverlap(this.player, enemy)) {
+        const dir = Math.sign(this.player.x - enemy.x) || -1;
+        if (this.player.triggerDamage(dir)) {
+          this.audio.playDamage();
+          this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
+          if (this.player.health <= 0) {
+            this.triggerFailure('Defeated by a Shadow Sentinel.');
+            return;
+          }
+        }
+      }
+    }
+
+    // Collectibles
+    for (const c of this.level.crystals) {
+      c.update(dt);
+      if (!c.collected && aabbOverlap(this.player, c)) {
+        c.collected = true;
+        this.crystalsCollected++;
+        this.score += 150;
+        this.audio.playCrystal();
+        this.particles.emit({ x: c.x + 10, y: c.y + 12, count: 14, color: '#ffd166' });
+      }
+    }
+
+    for (const orb of this.level.energyOrbs) {
+      orb.update(dt);
+      if (orb.available && aabbOverlap(this.player, orb)) {
+        orb.consume();
+        this.energy = Math.min(this.level.maxEnergy, this.energy + orb.amount);
+        this.audio.playEnergyRecharge();
+        this.particles.emit({ x: orb.x + 11, y: orb.y + 11, count: 14, color: '#56e0ff' });
+      }
+    }
+
+    // Checkpoints
+    for (const cp of this.level.checkpoints) {
+      if (!cp.activated && aabbOverlap(this.player, cp)) {
+        cp.activated = true;
+        this.player.setSpawn(cp.x, cp.y - 6);
+        this.showToast('Checkpoint Activated', 1.5);
+      }
+    }
+
+    // Fall into abyss
+    if (this.player.y > this.level.height + 40) {
+      this.player.health -= 1;
+      this.audio.playDamage();
+      if (this.player.health <= 0) {
+        this.triggerFailure('You fell into the shadow abyss.');
+        return;
+      }
+      this.player.respawn();
+    }
+
+    // Exit Portal
+    if (this.level.exit.unlocked && aabbOverlap(this.player, this.level.exit)) {
+      this.completeLevel();
+      return;
+    }
+
+    // Camera smooth follow
+    const targetCamX = Math.max(
+      0,
+      Math.min(this.level.width - this.viewW, this.player.x + this.player.w / 2 - this.viewW * 0.42)
+    );
+    const targetCamY = Math.max(
+      0,
+      Math.min(this.level.height - this.viewH, this.player.y + this.player.h / 2 - this.viewH * 0.55)
+    );
+    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 7);
+    this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 7);
+
+    // Ambient motes
+    if (Math.random() < 0.25) {
+      this.particles.emitAmbientMote(this.level.width, this.level.height);
+    }
+    this.particles.update(dt);
+    this.updateHUD();
+  }
+
+  loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
+    this.lastFrameTime = now;
+    this.worldTime += dt;
+
+    if (this.state === 'PLAYING') {
+      this.updatePlaying(dt);
+      if (this.state === 'PLAYING' && this.level) {
+        this.renderer.renderWorld(
+          this.ctx,
+          {
+            level: this.level,
+            camera: this.camera,
+            player: this.player,
+            shadows: this.level.shadows,
+            selectedShadow: this.selectedShadow,
+            particles: this.particles,
+            switchRange: this.level.switchRange,
+            energy: this.energy,
+            switchCost: this.level.switchCost,
+            cooldown: this.cooldown
+          },
+          this.viewW,
+          this.viewH,
+          this.worldTime
+        );
+      }
+    } else {
+      // Animated ambient backdrop for menus
+      this.renderer.drawBackground(this.ctx, 'ruins', { x: this.worldTime * 18, y: 0 }, this.viewW, this.viewH, this.worldTime);
+      if (this.state === 'ENDING') {
+        renderEndingCanvas(document.getElementById('ending-canvas'), this.worldTime);
+      }
+    }
+
+    this.input.endFrame();
+    requestAnimationFrame((t) => this.loop(t));
+  }
+}

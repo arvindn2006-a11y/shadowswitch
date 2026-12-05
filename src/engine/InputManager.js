@@ -1,0 +1,188 @@
+export class InputManager {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.keys = new Set();
+    this.justPressed = new Set();
+
+    // Touch state
+    this.touch = {
+      left: false,
+      right: false,
+      jump: false,
+      jumpJustPressed: false,
+      switchJustPressed: false
+    };
+
+    // Mouse / pointer in canvas CSS coordinates
+    this.pointer = {
+      x: 0,
+      y: 0,
+      active: false,
+      clicked: false
+    };
+
+    this.onAnyInteraction = null;
+    this.onCanvasClick = null;
+
+    this.bindKeyboard();
+    this.bindPointer();
+    this.bindTouchButtons();
+  }
+
+  bindKeyboard() {
+    window.addEventListener('keydown', (e) => {
+      const code = e.code;
+      if (
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)
+      ) {
+        e.preventDefault();
+      }
+      if (!this.keys.has(code)) {
+        this.justPressed.add(code);
+      }
+      this.keys.add(code);
+      this.onAnyInteraction?.();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      this.keys.delete(e.code);
+    });
+
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.touch.left = false;
+      this.touch.right = false;
+      this.touch.jump = false;
+    });
+  }
+
+  bindPointer() {
+    const updatePos = (clientX, clientY) => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.pointer.x = clientX - rect.left;
+      this.pointer.y = clientY - rect.top;
+      this.pointer.active = true;
+    };
+
+    this.canvas.addEventListener('mousemove', (e) => {
+      updatePos(e.clientX, e.clientY);
+    });
+
+    this.canvas.addEventListener('mousedown', (e) => {
+      this.onAnyInteraction?.();
+      updatePos(e.clientX, e.clientY);
+      if (e.button === 0) {
+        this.pointer.clicked = true;
+        this.onCanvasClick?.(this.pointer.x, this.pointer.y);
+      }
+    });
+
+    this.canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        this.onAnyInteraction?.();
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          updatePos(t.clientX, t.clientY);
+          this.onCanvasClick?.(this.pointer.x, this.pointer.y);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  bindTouchButtons() {
+    const bindHold = (id, onDown, onUp) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const start = (e) => {
+        e.preventDefault();
+        this.onAnyInteraction?.();
+        el.classList.add('pressed');
+        onDown();
+      };
+      const end = (e) => {
+        e.preventDefault();
+        el.classList.remove('pressed');
+        onUp();
+      };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', end);
+      el.addEventListener('mouseleave', end);
+    };
+
+    bindHold(
+      'touch-btn-left',
+      () => (this.touch.left = true),
+      () => (this.touch.left = false)
+    );
+    bindHold(
+      'touch-btn-right',
+      () => (this.touch.right = true),
+      () => (this.touch.right = false)
+    );
+    bindHold(
+      'touch-btn-jump',
+      () => {
+        if (!this.touch.jump) this.touch.jumpJustPressed = true;
+        this.touch.jump = true;
+      },
+      () => (this.touch.jump = false)
+    );
+    bindHold(
+      'touch-btn-switch',
+      () => {
+        this.touch.switchJustPressed = true;
+      },
+      () => {}
+    );
+  }
+
+  isLeft() {
+    return this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touch.left;
+  }
+
+  isRight() {
+    return this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touch.right;
+  }
+
+  isJumpPressed() {
+    return (
+      this.justPressed.has('Space') ||
+      this.justPressed.has('KeyW') ||
+      this.justPressed.has('ArrowUp') ||
+      this.touch.jumpJustPressed
+    );
+  }
+
+  isJumpHeld() {
+    return (
+      this.keys.has('Space') ||
+      this.keys.has('KeyW') ||
+      this.keys.has('ArrowUp') ||
+      this.touch.jump
+    );
+  }
+
+  isSwitchPressed() {
+    return this.justPressed.has('KeyE') || this.touch.switchJustPressed;
+  }
+
+  isPausePressed() {
+    return this.justPressed.has('Escape');
+  }
+
+  isRestartPressed() {
+    return this.justPressed.has('KeyR');
+  }
+
+  endFrame() {
+    this.justPressed.clear();
+    this.touch.jumpJustPressed = false;
+    this.touch.switchJustPressed = false;
+    this.pointer.clicked = false;
+  }
+}
