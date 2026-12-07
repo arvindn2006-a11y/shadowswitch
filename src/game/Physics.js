@@ -53,22 +53,68 @@ export function resolveEntityPhysics(entity, level, dt, options = {}) {
     entity.vx = 0;
   }
 
-  // Vertical move + collision
+  // Vertical move + swept collision (prevents tunneling through thin platforms at high vy / low FPS)
   const wasGrounded = entity.grounded;
   entity.grounded = false;
   entity.standingPlatform = null;
-  entity.y += entity.vy * dt;
 
-  for (const s of solids) {
-    if (aabbOverlap(entity, s)) {
-      if (entity.vy > 0) {
-        entity.y = s.y - entity.h;
-        entity.vy = 0;
-        entity.grounded = true;
-        entity.standingPlatform = s;
-      } else if (entity.vy < 0) {
-        entity.y = s.y + s.h;
-        entity.vy = 0;
+  const prevY = entity.y;
+  const dy = entity.vy * dt;
+  let sweptHit = null;
+  let bestT = 1;
+
+  if (dy > 0) {
+    const prevBottom = prevY + entity.h;
+    for (let i = 0; i < solids.length; i++) {
+      const s = solids[i];
+      if (entity.x >= s.x + s.w || entity.x + entity.w <= s.x) continue;
+      if (prevBottom <= s.y + 0.001 && prevBottom + dy > s.y) {
+        const t = Math.max(0, (s.y - prevBottom) / dy);
+        if (t < bestT) {
+          bestT = t;
+          sweptHit = s;
+        }
+      }
+    }
+    if (sweptHit) {
+      entity.y = sweptHit.y - entity.h;
+      entity.vy = 0;
+      entity.grounded = true;
+      entity.standingPlatform = sweptHit;
+    }
+  } else if (dy < 0) {
+    for (let i = 0; i < solids.length; i++) {
+      const s = solids[i];
+      if (entity.x >= s.x + s.w || entity.x + entity.w <= s.x) continue;
+      const solidBottom = s.y + s.h;
+      if (prevY >= solidBottom - 0.001 && prevY + dy < solidBottom) {
+        const t = Math.max(0, (solidBottom - prevY) / dy);
+        if (t < bestT) {
+          bestT = t;
+          sweptHit = s;
+        }
+      }
+    }
+    if (sweptHit) {
+      entity.y = sweptHit.y + sweptHit.h;
+      entity.vy = 0;
+    }
+  }
+
+  if (!sweptHit) {
+    entity.y = prevY + dy;
+    for (let i = 0; i < solids.length; i++) {
+      const s = solids[i];
+      if (aabbOverlap(entity, s)) {
+        if (entity.vy > 0) {
+          entity.y = s.y - entity.h;
+          entity.vy = 0;
+          entity.grounded = true;
+          entity.standingPlatform = s;
+        } else if (entity.vy < 0) {
+          entity.y = s.y + s.h;
+          entity.vy = 0;
+        }
       }
     }
   }
