@@ -52,7 +52,7 @@ export class InputManager {
       this.keys.delete(e.code);
     });
 
-    window.addEventListener('blur', () => {
+    const clearAllInputs = () => {
       this.keys.clear();
       this.justPressed.clear();
       this.touch.left = false;
@@ -62,6 +62,11 @@ export class InputManager {
       this.touch.switchJustPressed = false;
       this.touch.cycleJustPressed = false;
       document.querySelectorAll('.touch-btn.pressed').forEach((el) => el.classList.remove('pressed'));
+    };
+
+    window.addEventListener('blur', clearAllInputs);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAllInputs();
     });
   }
 

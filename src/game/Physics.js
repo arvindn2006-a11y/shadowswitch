@@ -169,8 +169,33 @@ export function resolveEntityPhysics(entity, level, dt, options = {}) {
       }
     }
     if (sweptHit) {
-      entity.y = sweptHit.y + sweptHit.h;
-      entity.vy = 0;
+      // Ledge corner-correction: nudge around tiny <= 6px overhead corner clips during jumps
+      const cornerTol = 6;
+      const overlapLeft = entity.x + entity.w - sweptHit.x;
+      const overlapRight = sweptHit.x + sweptHit.w - entity.x;
+      let nudged = false;
+      const testBox = { x: entity.x, y: prevY + dy, w: entity.w, h: entity.h };
+
+      if (overlapLeft > 0 && overlapLeft <= cornerTol && sweptHit.x - entity.w >= 0) {
+        testBox.x = sweptHit.x - entity.w - 0.5;
+        if (!solids.some((s) => aabbOverlap(testBox, s))) {
+          entity.x = testBox.x;
+          sweptHit = null;
+          nudged = true;
+        }
+      } else if (overlapRight > 0 && overlapRight <= cornerTol && sweptHit.x + sweptHit.w + entity.w <= level.width) {
+        testBox.x = sweptHit.x + sweptHit.w + 0.5;
+        if (!solids.some((s) => aabbOverlap(testBox, s))) {
+          entity.x = testBox.x;
+          sweptHit = null;
+          nudged = true;
+        }
+      }
+
+      if (!nudged && sweptHit) {
+        entity.y = sweptHit.y + sweptHit.h;
+        entity.vy = 0;
+      }
     }
   }
 
