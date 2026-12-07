@@ -10,7 +10,8 @@ export class InputManager {
       right: false,
       jump: false,
       jumpJustPressed: false,
-      switchJustPressed: false
+      switchJustPressed: false,
+      cycleJustPressed: false
     };
 
     // Mouse / pointer in canvas CSS coordinates
@@ -33,7 +34,7 @@ export class InputManager {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
       if (
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)
+        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(code)
       ) {
         e.preventDefault();
       }
@@ -56,6 +57,7 @@ export class InputManager {
       this.touch.jump = false;
       this.touch.jumpJustPressed = false;
       this.touch.switchJustPressed = false;
+      this.touch.cycleJustPressed = false;
       document.querySelectorAll('.touch-btn.pressed').forEach((el) => el.classList.remove('pressed'));
     });
   }
@@ -157,6 +159,13 @@ export class InputManager {
       },
       () => {}
     );
+    bindHold(
+      'touch-btn-cycle',
+      () => {
+        this.touch.cycleJustPressed = true;
+      },
+      () => {}
+    );
   }
 
   isLeft() {
@@ -189,6 +198,10 @@ export class InputManager {
     return this.justPressed.has('KeyE') || this.touch.switchJustPressed;
   }
 
+  isCyclePressed() {
+    return this.justPressed.has('Tab') || this.justPressed.has('KeyQ') || this.touch.cycleJustPressed;
+  }
+
   isPausePressed() {
     return this.justPressed.has('Escape');
   }
@@ -201,6 +214,7 @@ export class InputManager {
     this.justPressed.clear();
     this.touch.jumpJustPressed = false;
     this.touch.switchJustPressed = false;
+    this.touch.cycleJustPressed = false;
     this.pointer.clicked = false;
   }
 }

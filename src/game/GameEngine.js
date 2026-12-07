@@ -26,6 +26,7 @@ export class GameEngine {
     this.level = null;
     this.player = null;
     this.selectedShadow = null;
+    this.manualShadowTarget = null;
 
     this.camera = { x: 0, y: 0, zoom: 1, lookAheadX: 0, snapBoostTimer: 0 };
     this.viewW = window.innerWidth;
@@ -339,6 +340,7 @@ export class GameEngine {
     this.level = createLevel(levelId);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
     this.selectedShadow = this.level.shadows[0] || null;
+    this.manualShadowTarget = null;
     this.particles.clear();
 
     this.camera.zoom = this.computeCameraZoom();
@@ -519,8 +521,22 @@ export class GameEngine {
     this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
   }
 
+  cycleShadowTarget() {
+    if (!this.level) return;
+    const visible = this.level.shadows.filter((s) => s.visible);
+    if (visible.length === 0) return;
+    const idx = visible.indexOf(this.selectedShadow);
+    const next = visible[(idx + 1) % visible.length];
+    this.manualShadowTarget = next;
+    this.selectedShadow = next;
+  }
+
   findBestShadowTarget() {
     if (!this.level || !this.player) return null;
+    if (this.manualShadowTarget && this.manualShadowTarget.visible) {
+      return this.manualShadowTarget;
+    }
+    this.manualShadowTarget = null;
     const pc = this.player.getCenter();
     let best = null;
     let bestScore = Infinity;
@@ -680,6 +696,9 @@ export class GameEngine {
     // Update shadows
     for (const s of this.level.shadows) {
       s.update(dt, this.level, this.player);
+    }
+    if (this.input.isCyclePressed()) {
+      this.cycleShadowTarget();
     }
     this.selectedShadow = this.findBestShadowTarget();
 
