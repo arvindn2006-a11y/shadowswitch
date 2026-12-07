@@ -145,13 +145,6 @@ export class GameEngine {
       });
     };
 
-    onClick('btn-intro-enter', () => {
-      this.audio.playIntroChime();
-      this.audio.startMusic('menu');
-      this.state = 'MENU';
-      this.showScreen('screen-menu');
-    });
-
     onClick('btn-play', () => {
       const nextUnlocked = this.storage.data.unlockedLevel || 1;
       this.startStoryForLevel(nextUnlocked);
@@ -643,6 +636,11 @@ export class GameEngine {
 
     this.levelTime += dt;
     if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - dt);
+
+    // Energy soft-lock protection: slow passive recovery up to switchCost
+    if (this.energy < this.level.switchCost) {
+      this.energy = Math.min(this.level.switchCost, this.energy + 4.5 * dt);
+    }
 
     if (this.toastTimer > 0) {
       this.toastTimer -= dt;
