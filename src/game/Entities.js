@@ -267,19 +267,32 @@ export class LightSource {
       return null;
     }
 
-    // Raycast downward along beam
-    const targetX = this.x + Math.cos(this.angle) * (this.radius * 0.68);
-    let bestY = null;
-    for (const p of level.platforms) {
-      if (p.type === 'disappearing' && !p.active) continue;
-      if (targetX >= p.x + 14 && targetX <= p.x + p.w - 14 && p.y > this.y) {
-        if (bestY === null || p.y < bestY) {
-          bestY = p.y;
+    // True 2D raycast along beam against all active solid platforms & closed doors
+    const rx = Math.cos(this.angle);
+    const ry = Math.sin(this.angle);
+    const maxDist = this.radius * 1.15;
+    let bestT = Infinity;
+    let hitX = null;
+    let hitY = null;
+
+    if (ry > 0.05) {
+      for (let i = 0; i < level.platforms.length; i++) {
+        const p = level.platforms[i];
+        if (p.type === 'disappearing' && !p.active) continue;
+        if (p.y <= this.y) continue;
+        const t = (p.y - this.y) / ry;
+        if (t <= 0 || t > maxDist || t >= bestT) continue;
+        const ix = this.x + rx * t;
+        if (ix >= p.x + 14 && ix <= p.x + p.w - 14) {
+          bestT = t;
+          hitX = ix;
+          hitY = p.y;
         }
       }
     }
-    if (bestY !== null) {
-      return { x: targetX - 14, y: bestY - 44 };
+
+    if (hitY !== null) {
+      return { x: hitX - 14, y: hitY - 44 };
     }
     return null;
   }
