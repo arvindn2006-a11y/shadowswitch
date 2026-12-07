@@ -1,8 +1,17 @@
 export class InputManager {
-  constructor(canvas) {
+  constructor(canvas, keybindings = null) {
     this.canvas = canvas;
     this.keys = new Set();
     this.justPressed = new Set();
+    this.bindings = {
+      left: 'KeyA',
+      right: 'KeyD',
+      jump: 'Space',
+      switch: 'KeyE',
+      restart: 'KeyR',
+      ...(keybindings || {})
+    };
+    this.onRebindKey = null;
 
     // Touch state
     this.touch = {
@@ -35,6 +44,13 @@ export class InputManager {
   bindKeyboard() {
     window.addEventListener('keydown', (e) => {
       const code = e.code;
+      if (this.onRebindKey) {
+        e.preventDefault();
+        const cb = this.onRebindKey;
+        this.onRebindKey = null;
+        cb(code);
+        return;
+      }
       if (
         ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(code)
       ) {
@@ -181,16 +197,21 @@ export class InputManager {
     );
   }
 
+  setBindings(bindings) {
+    this.bindings = { ...this.bindings, ...(bindings || {}) };
+  }
+
   isLeft() {
-    return this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touch.left;
+    return this.keys.has(this.bindings.left) || this.keys.has('ArrowLeft') || this.touch.left;
   }
 
   isRight() {
-    return this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touch.right;
+    return this.keys.has(this.bindings.right) || this.keys.has('ArrowRight') || this.touch.right;
   }
 
   isJumpPressed() {
     return (
+      this.justPressed.has(this.bindings.jump) ||
       this.justPressed.has('Space') ||
       this.justPressed.has('KeyW') ||
       this.justPressed.has('ArrowUp') ||
@@ -200,6 +221,7 @@ export class InputManager {
 
   isJumpHeld() {
     return (
+      this.keys.has(this.bindings.jump) ||
       this.keys.has('Space') ||
       this.keys.has('KeyW') ||
       this.keys.has('ArrowUp') ||
@@ -208,7 +230,7 @@ export class InputManager {
   }
 
   isSwitchPressed() {
-    return this.justPressed.has('KeyE') || this.touch.switchJustPressed;
+    return this.justPressed.has(this.bindings.switch) || this.touch.switchJustPressed;
   }
 
   isCyclePressed() {
@@ -220,7 +242,7 @@ export class InputManager {
   }
 
   isRestartPressed() {
-    return this.justPressed.has('KeyR');
+    return this.justPressed.has(this.bindings.restart);
   }
 
   isPinPressed() {

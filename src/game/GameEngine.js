@@ -1,4 +1,4 @@
-import { StorageManager } from '../engine/StorageManager.js';
+import { StorageManager, ACHIEVEMENTS, DEFAULT_KEYBINDINGS } from '../engine/StorageManager.js';
 import { AudioEngine } from '../engine/AudioEngine.js';
 import { InputManager } from '../engine/InputManager.js';
 import { ParticleSystem } from '../engine/ParticleSystem.js';
@@ -15,7 +15,7 @@ export class GameEngine {
 
     this.storage = new StorageManager();
     this.audio = new AudioEngine(this.storage.getSettings());
-    this.input = new InputManager(this.canvas);
+    this.input = new InputManager(this.canvas, this.storage.getSettings().keybindings);
     this.particles = new ParticleSystem();
     this.lighting = new LightingSystem();
     this.renderer = new Renderer(this.lighting);
@@ -244,6 +244,33 @@ export class GameEngine {
       this.updateTouchVisibility();
     });
 
+    document.getElementById('setting-speedrun')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ speedrunMode: e.target.checked });
+    });
+    document.getElementById('setting-shake')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ screenShake: e.target.checked });
+    });
+    document.getElementById('setting-haptics')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ haptics: e.target.checked });
+    });
+    document.getElementById('setting-contrast')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ highContrast: e.target.checked });
+    });
+
+    document.querySelectorAll('.keybind-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.bind;
+        if (!action) return;
+        btn.textContent = 'Press key...';
+        this.input.onRebindKey = (code) => {
+          const updated = { ...this.storage.getSettings().keybindings, [action]: code };
+          this.storage.updateSettings({ keybindings: updated });
+          this.input.setBindings(updated);
+          this.syncSettingsUI();
+        };
+      });
+    });
+
     onClick('btn-reset-progress', () => {
       this.storage.reset();
       this.syncSettingsUI();
@@ -335,6 +362,19 @@ export class GameEngine {
     document.getElementById('setting-sfx-val').textContent = `${sVal}%`;
     document.getElementById('setting-mute').checked = s.muted;
     document.getElementById('setting-touch').checked = s.forceTouch;
+    const sr = document.getElementById('setting-speedrun');
+    if (sr) sr.checked = !!s.speedrunMode;
+    const sk = document.getElementById('setting-shake');
+    if (sk) sk.checked = s.screenShake !== false;
+    const hp = document.getElementById('setting-haptics');
+    if (hp) hp.checked = s.haptics !== false;
+    const hc = document.getElementById('setting-contrast');
+    if (hc) hc.checked = !!s.highContrast;
+    const kb = s.keybindings || DEFAULT_KEYBINDINGS;
+    document.querySelectorAll('.keybind-btn').forEach((btn) => {
+      const action = btn.dataset.bind;
+      if (action && kb[action]) btn.textContent = kb[action];
+    });
   }
 
   renderLevelCards() {
@@ -358,7 +398,11 @@ export class GameEngine {
             <span>${rec.bestScore ? `Best: ${rec.bestScore}` : '—'}</span>
           </div>
           <div class="level-card-status">${
-            !unlocked ? '🔒 Locked' : rec.completed ? `✓ Completed (${rec.rating || 'A'})` : 'Available'
+            !unlocked
+              ? '🔒 Locked'
+              : rec.completed
+              ? `✓ ${rec.rating || 'A'} • ◈ ${rec.bestCrystals || 0}/${rec.totalCrystals || '?'}`
+              : 'Available'
           }</div>
           <button class="btn btn-sm ${unlocked ? 'btn-primary' : 'btn-secondary'}" ${unlocked ? '' : 'disabled'}>
             ${unlocked ? 'PLAY' : 'LOCKED'}
@@ -377,7 +421,11 @@ export class GameEngine {
 
   startStoryForLevel(levelId) {
     this.currentLevelId = levelId;
-    const meta = LEVEL_META.find((m) => m.id === levelId) || LEVEL_META[0];
+    if (this.storage.getSettings().speedrunMode) {
+      this.startLevel(levelId);
+      return;
+    }
+    const meta = getLevelMeta(levelId);
     document.getElementById('story-chapter').textContent = meta.chapter;
     document.getElementById('story-title').textContent = meta.storyTitle;
     document.getElementById('story-text').textContent = meta.storyText;
@@ -618,6 +666,13 @@ export class GameEngine {
     this.audio.playSwitch();
     this.addShake(0.22);
     this.vibrate(15);
+    if (!this.storage.getSettings().tutorialSeen) {
+      this.storage.updateSettings({ tutorialSeen: true });
+      document.getElementById('touch-btn-switch')?.classList.remove('btn-glow');
+    }
+    if (this.storage.unlockAchievement('first_switch')) {
+      this.showToast('Achievement: Shadow Walker!', 2.2);
+    }
     this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
     this.spawnPopup(sc.x, sc.y - 26, '+50 SWITCH', '#9bc4e2');
   }
@@ -685,7 +740,30 @@ export class GameEngine {
     else if (finalScore >= 950) rating = 'S';
     else if (finalScore >= 700) rating = 'A';
 
-    this.storage.recordLevelCompletion(this.currentLevelId, finalScore, this.levelTime, rating);
+    this.storage.recordLevelCompletion(
+      this.currentLevelId,
+      finalScore,
+      this.levelTime,
+      rating,
+      this.crystalsCollected,
+      this.level.crystals.length,
+      accuracy
+    );
+
+    if (this.crystalsCollected >= this.level.crystals.length && this.level.crystals.length > 0) {
+      if (this.storage.unlockAchievement('crystal_hunter')) {
+        this.showToast('Achievement: Crystal Seeker!', 2.4);
+      }
+    }
+    if (this.player.health >= this.player.maxHealth) {
+      this.storage.unlockAchievement('untouchable');
+    }
+    if (this.levelTime < 45) {
+      this.storage.unlockAchievement('speedrunner');
+    }
+    if (isFinalLevel(this.currentLevelId)) {
+      this.storage.unlockAchievement('fortress_conqueror');
+    }
 
     this.campaignRuns[this.currentLevelId] = {
       score: finalScore,
@@ -743,9 +821,13 @@ export class GameEngine {
     }
   }
 
-  formatTime(sec) {
+  formatTime(sec, showMs = false) {
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
+    if (showMs) {
+      const cs = Math.floor((sec % 1) * 100);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    }
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
@@ -762,7 +844,10 @@ export class GameEngine {
     document.getElementById('hud-cooldown-text').textContent = this.cooldown <= 0 ? 'READY' : `${this.cooldown.toFixed(1)}s`;
 
     document.getElementById('hud-objective').textContent = this.level.objective;
-    document.getElementById('hud-timer').textContent = this.formatTime(this.levelTime);
+    document.getElementById('hud-timer').textContent = this.formatTime(
+      this.levelTime,
+      !!this.storage.getSettings().speedrunMode
+    );
     document.getElementById('hud-score').textContent = this.score;
     document.getElementById('hud-crystals').textContent = `${this.crystalsCollected}/${this.level.crystals.length}`;
   }
@@ -1052,7 +1137,8 @@ export class GameEngine {
             cooldown: this.cooldown,
             switchCooldown: this.level.switchCooldown,
             popups: this.popups,
-            inputMode: this.input.lastInputMode
+            inputMode: this.input.lastInputMode,
+            highContrast: !!this.storage.getSettings().highContrast
           },
           this.viewW,
           this.viewH,

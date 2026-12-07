@@ -147,6 +147,18 @@ export class Renderer {
       s.render(ctx, s === selectedShadow, inRange, energy >= switchCost, cooldown <= 0);
     }
 
+    // High-contrast mode subtle outline boost on hazards & shadows
+    if (state.highContrast) {
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      for (const haz of level.hazards) {
+        const hb = haz.getHitbox ? haz.getHitbox() : haz;
+        ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
+      }
+      ctx.restore();
+    }
+
     // Draw player
     player.render(ctx);
 

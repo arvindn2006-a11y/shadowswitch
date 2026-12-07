@@ -191,6 +191,31 @@
               <input id="setting-touch" type="checkbox" />
             </div>
             <div class="setting-item">
+              <label for="setting-speedrun">Speedrun Timer &amp; Skip Story</label>
+              <input id="setting-speedrun" type="checkbox" />
+            </div>
+            <div class="setting-item">
+              <label for="setting-shake">Screen Shake</label>
+              <input id="setting-shake" type="checkbox" checked />
+            </div>
+            <div class="setting-item">
+              <label for="setting-haptics">Mobile Haptics</label>
+              <input id="setting-haptics" type="checkbox" checked />
+            </div>
+            <div class="setting-item">
+              <label for="setting-contrast">High-Contrast Outlines</label>
+              <input id="setting-contrast" type="checkbox" />
+            </div>
+            <div class="setting-item">
+              <label>Keybindings (Left / Right / Jump / Switch)</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm keybind-btn" data-bind="left">KeyA</button>
+                <button class="btn btn-sm keybind-btn" data-bind="right">KeyD</button>
+                <button class="btn btn-sm keybind-btn" data-bind="jump">Space</button>
+                <button class="btn btn-sm keybind-btn" data-bind="switch">KeyE</button>
+              </div>
+            </div>
+            <div class="setting-item">
               <label>Reset Saved Progress</label>
               <button id="btn-reset-progress" class="btn btn-danger btn-sm">RESET SAVE</button>
             </div>
