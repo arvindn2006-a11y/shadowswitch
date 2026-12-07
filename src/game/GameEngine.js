@@ -41,15 +41,8 @@ export class GameEngine {
     this.switchAttempts = 0;
     this.switchSuccesses = 0;
 
-    // Campaign totals for Level 4 Ending
-    this.campaignStats = {
-      totalScore: 0,
-      totalTime: 0,
-      totalCrystals: 0,
-      possibleCrystals: 0,
-      switches: 0,
-      attempts: 0
-    };
+    // Per-level campaign runs for accurate Ending totals (no duplicate replay inflation)
+    this.campaignRuns = {};
 
     this.toastTimer = 0;
     this.lastInvalidFeedbackTime = 0;
@@ -276,7 +269,7 @@ export class GameEngine {
 
     // Ending buttons
     onClick('btn-play-again', () => {
-      this.campaignStats = { totalScore: 0, totalTime: 0, totalCrystals: 0, possibleCrystals: 0, switches: 0, attempts: 0 };
+      this.campaignRuns = {};
       this.startStoryForLevel(1);
     });
     onClick('btn-ending-menu', () => this.returnToMenu());
@@ -370,14 +363,23 @@ export class GameEngine {
     }
     this.player.health = this.player.maxHealth;
     this.player.respawn();
-    // Sync timed doors and ensure player never respawns inside a closed door
+    this.player.damageAnimTimer = 0;
+    this.player.switchAnimTimer = 0;
+    this.player.landTimer = 0;
+    this.particles.clear();
+
+    // Sync plates, switches, lights, doors, and exit cleanly
     const triggerStates = {};
     for (const plate of this.level.plates) {
+      plate.update(this.player, this.level.shadows);
       triggerStates[plate.id] = plate.pressed;
     }
     for (const sw of this.level.switches) {
       sw.resetInteractionState();
       triggerStates[sw.id] = sw.active;
+    }
+    for (const light of this.level.lights) {
+      light.update(0, triggerStates);
     }
     for (const door of this.level.doors) {
       if (door.timedDuration > 0) {
@@ -385,12 +387,15 @@ export class GameEngine {
       }
       door.update(0, triggerStates, [this.player, ...this.level.shadows]);
     }
+    this.level.exit.update(0, triggerStates);
     resolveDoorOverlap(this.player, this.level);
     this.recoverAllInvalidAnchors();
+
     this.energy = Math.max(this.energy, Math.ceil(this.level.maxEnergy * 0.6));
     this.cooldown = 0;
     this.state = 'PLAYING';
     this.showScreen(null);
+    this.updateHUD();
   }
 
   recoverAllInvalidAnchors() {
@@ -546,23 +551,47 @@ export class GameEngine {
 
     this.storage.recordLevelCompletion(this.currentLevelId, finalScore, this.levelTime, rating);
 
-    this.campaignStats.totalScore += finalScore;
-    this.campaignStats.totalTime += this.levelTime;
-    this.campaignStats.totalCrystals += this.crystalsCollected;
-    this.campaignStats.possibleCrystals += this.level.crystals.length;
-    this.campaignStats.switches += this.switchSuccesses;
-    this.campaignStats.attempts += this.switchAttempts;
+    this.campaignRuns[this.currentLevelId] = {
+      score: finalScore,
+      time: this.levelTime,
+      crystals: this.crystalsCollected,
+      possibleCrystals: this.level.crystals.length,
+      switches: this.switchSuccesses,
+      attempts: this.switchAttempts
+    };
 
     if (isFinalLevel(this.currentLevelId)) {
+      let totalScore = 0;
+      let totalTime = 0;
+      let totalCrystals = 0;
+      let possibleCrystals = 0;
+      let switches = 0;
+      let attempts = 0;
+      const count = getLevelCount();
+      for (let id = 1; id <= count; id++) {
+        const run = this.campaignRuns[id];
+        if (run) {
+          totalScore += run.score;
+          totalTime += run.time;
+          totalCrystals += run.crystals;
+          possibleCrystals += run.possibleCrystals;
+          switches += run.switches;
+          attempts += run.attempts;
+        } else {
+          const rec = this.storage.getLevelRecord(id);
+          if (rec.completed) {
+            totalScore += rec.bestScore || 0;
+            totalTime += rec.bestTime || 0;
+          }
+        }
+      }
+
       // Show Final Ending
-      const totalAcc =
-        this.campaignStats.attempts > 0
-          ? Math.round((this.campaignStats.switches / this.campaignStats.attempts) * 100)
-          : 100;
-      document.getElementById('end-score').textContent = this.campaignStats.totalScore;
-      document.getElementById('end-time').textContent = this.formatTime(this.campaignStats.totalTime);
-      document.getElementById('end-crystals').textContent = `${this.campaignStats.totalCrystals}/${this.campaignStats.possibleCrystals}`;
-      document.getElementById('end-switches').textContent = this.campaignStats.switches;
+      const totalAcc = attempts > 0 ? Math.round((switches / attempts) * 100) : 100;
+      document.getElementById('end-score').textContent = totalScore;
+      document.getElementById('end-time').textContent = this.formatTime(totalTime);
+      document.getElementById('end-crystals').textContent = `${totalCrystals}/${possibleCrystals}`;
+      document.getElementById('end-switches').textContent = switches;
       document.getElementById('end-accuracy').textContent = `${totalAcc}%`;
       document.getElementById('end-rating').textContent = rating;
       this.state = 'ENDING';
