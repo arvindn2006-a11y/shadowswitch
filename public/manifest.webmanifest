@@ -1,0 +1,17 @@
+{
+  "name": "SHADOW SWITCH",
+  "short_name": "SHADOW SWITCH",
+  "description": "Atmospheric 2D shadow-puzzle platformer",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05060a",
+  "theme_color": "#070912",
+  "icons": [
+    {
+      "src": "/assets/zero-mercy-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
