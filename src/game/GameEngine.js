@@ -4,7 +4,7 @@ import { InputManager } from '../engine/InputManager.js';
 import { ParticleSystem } from '../engine/ParticleSystem.js';
 import { LightingSystem } from '../engine/LightingSystem.js';
 import { Player } from './Player.js';
-import { aabbOverlap, resolveDoorOverlap } from './Physics.js';
+import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity } from './Physics.js';
 import { createLevel, LEVEL_META } from './LevelData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 
@@ -52,6 +52,7 @@ export class GameEngine {
     };
 
     this.toastTimer = 0;
+    this.lastInvalidFeedbackTime = 0;
     this.lastFrameTime = performance.now();
 
     this.setupCallbacks();
@@ -385,10 +386,28 @@ export class GameEngine {
       door.update(0, triggerStates, [this.player, ...this.level.shadows]);
     }
     resolveDoorOverlap(this.player, this.level);
+    this.recoverAllInvalidAnchors();
     this.energy = Math.max(this.energy, Math.ceil(this.level.maxEnergy * 0.6));
     this.cooldown = 0;
     this.state = 'PLAYING';
     this.showScreen(null);
+  }
+
+  recoverAllInvalidAnchors() {
+    if (!this.level) return;
+    for (const s of this.level.shadows) {
+      if (s.mode !== 'lightCast' && (!s.valid || s.y > this.level.height)) {
+        s.recoverToSafeAnchor(this.level);
+      }
+    }
+  }
+
+  notifyInvalidSwitch(msg, duration = 1.5) {
+    const now = performance.now();
+    if (now - this.lastInvalidFeedbackTime < 450) return;
+    this.lastInvalidFeedbackTime = now;
+    this.audio.playSwitchInvalid();
+    this.showToast(msg, duration);
   }
 
   pauseGame() {
@@ -419,20 +438,17 @@ export class GameEngine {
       target = this.findBestShadowTarget();
     }
     if (!target || !target.visible) {
-      this.audio.playSwitchInvalid();
-      this.showToast('No visible shadow target!', 1.6);
+      this.notifyInvalidSwitch('No visible shadow target!', 1.6);
       return;
     }
 
     if (this.cooldown > 0) {
-      this.audio.playSwitchInvalid();
-      this.showToast('Shadow Switch recharging...', 1.2);
+      this.notifyInvalidSwitch('Shadow Switch recharging...', 1.2);
       return;
     }
 
     if (this.energy < this.level.switchCost) {
-      this.audio.playSwitchInvalid();
-      this.showToast('Not enough Shadow Energy!', 1.5);
+      this.notifyInvalidSwitch('Not enough Shadow Energy!', 1.5);
       return;
     }
 
@@ -440,14 +456,12 @@ export class GameEngine {
     const sc = target.getCenter();
     const dist = Math.hypot(sc.x - pc.x, sc.y - pc.y);
     if (dist > this.level.switchRange) {
-      this.audio.playSwitchInvalid();
-      this.showToast('Target out of range!', 1.4);
+      this.notifyInvalidSwitch('Target out of range!', 1.4);
       return;
     }
 
     if (!target.valid) {
-      this.audio.playSwitchInvalid();
-      this.showToast(target.invalidReason || 'Invalid switch target!', 1.6);
+      this.notifyInvalidSwitch(target.invalidReason || 'Invalid switch target!', 1.6);
       return;
     }
 
@@ -461,12 +475,21 @@ export class GameEngine {
     this.player.y = newPY;
     this.player.vx *= 0.25;
     this.player.vy = 0;
+    this.player.grounded = false;
+    this.player.standingPlatform = null;
     this.player.triggerSwitchAnim();
 
     target.x = oldPX;
     target.y = oldPY;
     target.vx = 0;
     target.vy = 0;
+    target.grounded = false;
+    target.standingPlatform = null;
+    if (target.mode !== 'lightCast') {
+      const safety = isPositionSafeForEntity(target.x, target.y, target.w, target.h, this.level);
+      target.valid = safety.safe;
+      target.invalidReason = safety.reason;
+    }
 
     this.energy = Math.max(0, this.energy - this.level.switchCost);
     this.cooldown = this.level.switchCooldown;
@@ -711,6 +734,12 @@ export class GameEngine {
         return;
       }
       this.player.respawn();
+      resolveDoorOverlap(this.player, this.level);
+      this.recoverAllInvalidAnchors();
+      for (const sw of this.level.switches) {
+        sw.resetInteractionState();
+      }
+      this.energy = Math.max(this.energy, this.level.switchCost);
     }
 
     // Exit Portal

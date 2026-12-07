@@ -7,6 +7,11 @@ export class ShadowTarget {
     this.h = 44;
     this.x = x;
     this.y = y;
+    this.initialX = x;
+    this.initialY = y;
+    this.safeX = x;
+    this.safeY = y;
+    this.abyssTimer = 0;
     this.vx = 0;
     this.vy = 0;
     this.grounded = false;
@@ -23,6 +28,44 @@ export class ShadowTarget {
 
   getCenter() {
     return { x: this.x + this.w / 2, y: this.y + this.h / 2 };
+  }
+
+  recoverToSafeAnchor(level) {
+    if (this.mode === 'lightCast') return;
+    const safeCheck = level
+      ? isPositionSafeForEntity(this.safeX, this.safeY, this.w, this.h, level)
+      : { safe: true };
+    if (safeCheck.safe) {
+      this.x = this.safeX;
+      this.y = this.safeY;
+    } else {
+      this.x = this.initialX;
+      this.y = this.initialY;
+    }
+    this.vx = 0;
+    this.vy = 0;
+    this.grounded = false;
+    this.standingPlatform = null;
+    this.abyssTimer = 0;
+    if (level) {
+      const safety = isPositionSafeForEntity(this.x, this.y, this.w, this.h, level);
+      this.valid = safety.safe;
+      this.invalidReason = safety.reason;
+    }
+  }
+
+  resetToInitial() {
+    this.x = this.initialX;
+    this.y = this.initialY;
+    this.safeX = this.initialX;
+    this.safeY = this.initialY;
+    this.vx = 0;
+    this.vy = 0;
+    this.grounded = false;
+    this.standingPlatform = null;
+    this.abyssTimer = 0;
+    this.valid = true;
+    this.invalidReason = '';
   }
 
   update(dt, level, player) {
@@ -57,12 +100,35 @@ export class ShadowTarget {
         this.y += this.standingPlatform.dy;
       }
       resolveEntityPhysics(this, level, dt, { carryDx });
+
+      // Recover anchor shadow if it falls into the abyss
+      if (this.y > level.height + 40) {
+        this.abyssTimer += dt;
+        this.valid = false;
+        this.invalidReason = 'Shadow lost in abyss';
+        if (this.abyssTimer >= 0.45 || this.y > level.height + 120) {
+          this.recoverToSafeAnchor(level);
+        }
+        return;
+      }
+      this.abyssTimer = 0;
     }
 
     // Validate safety of switching to this shadow
     const safety = isPositionSafeForEntity(this.x, this.y, this.w, this.h, level);
     this.valid = safety.safe;
     this.invalidReason = safety.reason;
+
+    if (
+      this.mode !== 'lightCast' &&
+      safety.safe &&
+      this.grounded &&
+      this.standingPlatform &&
+      this.standingPlatform.type !== 'disappearing'
+    ) {
+      this.safeX = this.x;
+      this.safeY = this.y;
+    }
   }
 
   render(ctx, isSelected, inRange, energyOk, cooldownOk) {

@@ -51,6 +51,9 @@ export class Player {
     this.vx = 0;
     this.vy = 0;
     this.grounded = false;
+    this.standingPlatform = null;
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
     this.invulnTimer = 1.2;
     this.state = 'idle';
   }
