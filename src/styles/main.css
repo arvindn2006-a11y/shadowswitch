@@ -50,6 +50,20 @@ html, body {
   touch-action: none;
 }
 
+.transition-curtain {
+  position: absolute;
+  inset: 0;
+  background: #040509;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 45;
+  transition: opacity 0.24s ease;
+}
+
+.transition-curtain.active {
+  opacity: 1;
+}
+
 .hidden {
   display: none !important;
 }
