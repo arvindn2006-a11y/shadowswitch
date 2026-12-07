@@ -177,6 +177,31 @@ export class ShadowTarget {
       ctx.lineTo(cx - 6, dy);
       ctx.closePath();
       ctx.fill();
+
+      // World-space invalid reason tag
+      if (!canSwitch) {
+        const tag = !this.valid
+          ? (this.invalidReason || 'BLOCKED').toUpperCase()
+          : !inRange
+          ? 'OUT OF RANGE'
+          : !energyOk
+          ? 'NO ENERGY'
+          : 'RECHARGING';
+        ctx.save();
+        ctx.font = '700 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(tag).width + 10;
+        ctx.fillStyle = 'rgba(12, 6, 10, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 61, 90, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cx - tw / 2, dy - 26, tw, 15, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ff9eb0';
+        ctx.fillText(tag, cx, dy - 15.5);
+        ctx.restore();
+      }
     }
 
     // Shadow silhouette
