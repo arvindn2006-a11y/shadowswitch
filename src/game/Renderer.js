@@ -4,7 +4,7 @@ export class Renderer {
   }
 
   renderWorld(ctx, state, viewW, viewH, time) {
-    const { level, camera, player, shadows, selectedShadow, particles, switchRange, energy, switchCost, cooldown, switchCooldown } = state;
+    const { level, camera, player, shadows, selectedShadow, particles, switchRange, energy, switchCost, cooldown, switchCooldown, popups } = state;
     const zoom = camera.zoom ?? 1;
 
     ctx.clearRect(0, 0, viewW, viewH);
@@ -18,6 +18,9 @@ export class Renderer {
     for (const p of level.platforms) {
       this.drawPlatform(ctx, p, level.theme, time);
     }
+
+    // Draw glowing energy conduits linking triggers to doors, lights, and exit
+    this.drawConduits(ctx, level, time);
 
     // Draw doors
     for (const d of level.doors) {
@@ -140,6 +143,11 @@ export class Renderer {
     // Draw particles & energy waves
     particles.render(ctx);
 
+    // Draw floating world score/pickup popups
+    if (popups && popups.length > 0) {
+      this.drawPopups(ctx, popups);
+    }
+
     // Draw floating world hints (Level 1 tutorial signs)
     if (level.hints) {
       const inputMode = state.inputMode || 'keyboard';
@@ -222,12 +230,35 @@ export class Renderer {
       ctx.restore();
     }
 
-    // Parallax ancient silhouettes / pillars
+    // Theme-specific parallax silhouettes
     ctx.fillStyle = 'rgba(7, 10, 22, 0.55)';
     for (let i = 0; i < 8; i++) {
       const px = ((i * 220 - camera.x * 0.25) % (w + 220) + (w + 220)) % (w + 220) - 110;
       const ph = 140 + (i % 3) * 60;
-      ctx.fillRect(px, h - ph, 46, ph);
+      if (theme === 'underground') {
+        // Hanging stalactites + stone pillars
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px + 22, 55 + (i % 3) * 28);
+        ctx.lineTo(px + 44, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(px + 4, h - ph * 0.85, 38, ph * 0.85);
+      } else if (theme === 'fortress') {
+        // Pointed crimson-lit spires
+        ctx.beginPath();
+        ctx.moveTo(px, h);
+        ctx.lineTo(px + 23, h - ph - 32);
+        ctx.lineTo(px + 46, h);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Ancient broken pillars & archways
+        ctx.fillRect(px, h - ph, 46, ph);
+        if (i % 2 === 0) {
+          ctx.fillRect(px - 6, h - ph - 8, 58, 10);
+        }
+      }
     }
 
     // Low atmospheric fog
@@ -269,6 +300,23 @@ export class Renderer {
 
     ctx.fillStyle = bodyColors[theme] || '#0e1017';
     ctx.fillRect(p.x, p.y, p.w, p.h);
+
+    // Procedural stone masonry seams on solid platforms
+    if (p.type === 'solid' && p.h >= 36) {
+      ctx.strokeStyle = 'rgba(155, 196, 226, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let ry = p.y + 24; ry < p.y + p.h - 6; ry += 24) {
+        ctx.moveTo(p.x + 2, ry);
+        ctx.lineTo(p.x + p.w - 2, ry);
+        const offset = ((ry - p.y) / 24) % 2 === 0 ? 0 : 22;
+        for (let rx = p.x + 24 + offset; rx < p.x + p.w - 6; rx += 44) {
+          ctx.moveTo(rx, ry - 24);
+          ctx.lineTo(rx, ry);
+        }
+      }
+      ctx.stroke();
+    }
 
     // Top stone rim
     ctx.fillStyle = topColors[theme] || '#262b38';
@@ -442,11 +490,71 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
 
-    // Glowing eye
-    ctx.fillStyle = '#ff4d6d';
+    // Glowing eye + directional telegraph sweep
+    ctx.fillStyle = e.pauseTimer > 0 ? '#ffd166' : '#ff3d5a';
     ctx.beginPath();
     ctx.arc(cx + e.dir * 4, cy - 4, 3, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.fillStyle = e.pauseTimer > 0 ? 'rgba(255, 209, 102, 0.14)' : 'rgba(229, 19, 43, 0.1)';
+    ctx.beginPath();
+    ctx.moveTo(cx + e.dir * 6, cy - 4);
+    ctx.lineTo(cx + e.dir * 52, cy - 16);
+    ctx.lineTo(cx + e.dir * 52, cy + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawConduits(ctx, level, time) {
+    const sources = {};
+    for (const p of level.plates) {
+      sources[p.id] = { x: p.x + p.w / 2, y: p.y + 6, active: p.pressed };
+    }
+    for (const sw of level.switches) {
+      sources[sw.id] = { x: sw.x + sw.w / 2, y: sw.y + sw.h / 2, active: sw.active };
+    }
+
+    const drawLink = (srcId, tx, ty) => {
+      const src = sources[srcId];
+      if (!src) return;
+      ctx.save();
+      ctx.strokeStyle = src.active ? 'rgba(155, 196, 226, 0.36)' : 'rgba(229, 19, 43, 0.18)';
+      ctx.lineWidth = src.active ? 2 : 1.2;
+      ctx.setLineDash([5, 7]);
+      ctx.lineDashOffset = src.active ? -time * 24 : 0;
+      ctx.beginPath();
+      ctx.moveTo(src.x, src.y);
+      ctx.lineTo(src.x, ty);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    for (const d of level.doors) {
+      for (const tid of d.triggerIds) {
+        drawLink(tid, d.x + d.w / 2, d.y + d.h / 2);
+      }
+    }
+    for (const l of level.lights) {
+      if (l.toggleById) {
+        drawLink(l.toggleById, l.x, l.y);
+      }
+    }
+  }
+
+  drawPopups(ctx, popups) {
+    ctx.save();
+    ctx.font = '700 11px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    for (const pop of popups) {
+      const alpha = Math.max(0, Math.min(1, pop.life / pop.maxLife));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pop.color || '#f4f1ec';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
     ctx.restore();
   }
 

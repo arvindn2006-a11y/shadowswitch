@@ -47,6 +47,7 @@ export class GameEngine {
 
     this.toastTimer = 0;
     this.lastInvalidFeedbackTime = 0;
+    this.popups = [];
     this.lastFrameTime = performance.now();
 
     this.setupCallbacks();
@@ -377,6 +378,7 @@ export class GameEngine {
     this.selectedShadow = this.level.shadows[0] || null;
     this.manualShadowTarget = null;
     this.particles.clear();
+    this.popups.length = 0;
 
     this.camera.zoom = this.computeCameraZoom();
     this.camera.lookAheadX = 0;
@@ -574,6 +576,11 @@ export class GameEngine {
 
     this.audio.playSwitch();
     this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
+    this.spawnPopup(sc.x, sc.y - 26, '+50 SWITCH', '#9bc4e2');
+  }
+
+  spawnPopup(x, y, text, color = '#f4f1ec') {
+    this.popups.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
   }
 
   cycleShadowTarget() {
@@ -830,6 +837,7 @@ export class GameEngine {
         this.score += 150;
         this.audio.playCrystal();
         this.particles.emit({ x: c.x + 10, y: c.y + 12, count: 14, color: '#ffd166' });
+        this.spawnPopup(c.x + 10, c.y, '+150', '#ffd166');
       }
     }
 
@@ -839,7 +847,8 @@ export class GameEngine {
         orb.consume();
         this.energy = Math.min(this.level.maxEnergy, this.energy + orb.amount);
         this.audio.playEnergyRecharge();
-        this.particles.emit({ x: orb.x + 11, y: orb.y + 11, count: 14, color: '#56e0ff' });
+        this.particles.emit({ x: orb.x + 11, y: orb.y + 11, count: 14, color: '#9bc4e2' });
+        this.spawnPopup(orb.x + 11, orb.y, `+${orb.amount} ENERGY`, '#9bc4e2');
       }
     }
 
@@ -849,6 +858,7 @@ export class GameEngine {
         cp.activated = true;
         this.player.setSpawn(cp.x, cp.y - 6);
         this.showToast('Checkpoint Activated', 1.5);
+        this.spawnPopup(cp.x + 13, cp.y - 10, 'CHECKPOINT', '#70f8ba');
       }
     }
 
@@ -907,6 +917,12 @@ export class GameEngine {
       this.particles.emitAmbientMote(this.level.width, this.level.height);
     }
     this.particles.update(dt);
+    for (let i = this.popups.length - 1; i >= 0; i--) {
+      const pop = this.popups[i];
+      pop.life -= dt;
+      pop.y -= 28 * dt;
+      if (pop.life <= 0) this.popups.splice(i, 1);
+    }
     this.updateHUD();
   }
 
@@ -932,6 +948,7 @@ export class GameEngine {
             switchCost: this.level.switchCost,
             cooldown: this.cooldown,
             switchCooldown: this.level.switchCooldown,
+            popups: this.popups,
             inputMode: this.input.lastInputMode
           },
           this.viewW,
