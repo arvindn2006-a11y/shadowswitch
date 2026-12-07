@@ -80,10 +80,12 @@ export class Player {
     if (this.switchAnimTimer > 0) this.switchAnimTimer -= dt;
     if (this.damageAnimTimer > 0) this.damageAnimTimer -= dt;
 
-    // Carry with moving platform
-    if (this.grounded && this.standingPlatform && this.standingPlatform.dx) {
-      this.x += this.standingPlatform.dx;
-      this.y += this.standingPlatform.dy || 0;
+    // Carry with moving platform (both horizontal and vertical)
+    const carryPlatform = this.grounded ? this.standingPlatform : null;
+    const carryDx = carryPlatform ? (carryPlatform.dx || 0) : 0;
+    const carryDy = carryPlatform ? (carryPlatform.dy || 0) : 0;
+    if (carryDy !== 0) {
+      this.y += carryDy;
     }
 
     // Horizontal input
@@ -118,6 +120,14 @@ export class Player {
 
     if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
       this.vy = this.jumpSpeed;
+      if (carryPlatform) {
+        if (carryPlatform.vx) {
+          this.vx += carryPlatform.vx;
+        }
+        if (carryPlatform.vy < 0) {
+          this.vy = Math.min(this.vy, this.jumpSpeed + carryPlatform.vy * 0.35);
+        }
+      }
       this.grounded = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
@@ -146,7 +156,7 @@ export class Player {
     }
 
     this.onWall = 0;
-    resolveEntityPhysics(this, level, dt);
+    resolveEntityPhysics(this, level, dt, { carryDx });
 
     if (this.justLanded) {
       this.landTimer = 0.14;

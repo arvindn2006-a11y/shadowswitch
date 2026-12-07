@@ -9,6 +9,8 @@ export class Platform {
     this.type = cfg.type || 'solid'; // 'solid' | 'moving' | 'disappearing'
     this.dx = 0;
     this.dy = 0;
+    this.vx = 0;
+    this.vy = 0;
 
     // Moving platform
     this.startX = cfg.x;
@@ -29,6 +31,8 @@ export class Platform {
   update(dt) {
     this.dx = 0;
     this.dy = 0;
+    this.vx = 0;
+    this.vy = 0;
 
     if (this.type === 'moving') {
       const prevX = this.x;
@@ -39,6 +43,10 @@ export class Platform {
       this.y = this.startY + (this.endY - this.startY) * t;
       this.dx = this.x - prevX;
       this.dy = this.y - prevY;
+      if (dt > 0) {
+        this.vx = this.dx / dt;
+        this.vy = this.dy / dt;
+      }
     } else if (this.type === 'disappearing') {
       const total = this.cycleOn + this.cycleOff;
       this.timer = (this.timer + dt) % total;

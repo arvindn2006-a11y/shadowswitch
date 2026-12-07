@@ -50,12 +50,13 @@ export class ShadowTarget {
         return;
       }
     } else {
-      // Carry with moving platform
-      if (this.grounded && this.standingPlatform && this.standingPlatform.dx) {
-        this.x += this.standingPlatform.dx;
-        this.y += this.standingPlatform.dy || 0;
+      // Carry with moving platform (both horizontal and vertical)
+      const carryDx =
+        this.grounded && this.standingPlatform ? (this.standingPlatform.dx || 0) : 0;
+      if (this.grounded && this.standingPlatform && this.standingPlatform.dy) {
+        this.y += this.standingPlatform.dy;
       }
-      resolveEntityPhysics(this, level, dt);
+      resolveEntityPhysics(this, level, dt, { carryDx });
     }
 
     // Validate safety of switching to this shadow

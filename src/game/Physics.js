@@ -28,15 +28,16 @@ export function resolveEntityPhysics(entity, level, dt, options = {}) {
   entity.vy = Math.min(maxFall, entity.vy + gravity * dt);
 
   // Horizontal move + collision
-  entity.x += entity.vx * dt;
+  const moveX = entity.vx * dt + (options.carryDx ?? 0);
+  entity.x += moveX;
   const solids = getSolidRects(level);
   for (const s of solids) {
     if (aabbOverlap(entity, s)) {
-      if (entity.vx > 0) {
+      if (moveX > 0) {
         entity.x = s.x - entity.w;
         entity.vx = 0;
         entity.onWall = 1;
-      } else if (entity.vx < 0) {
+      } else if (moveX < 0) {
         entity.x = s.x + s.w;
         entity.vx = 0;
         entity.onWall = -1;
