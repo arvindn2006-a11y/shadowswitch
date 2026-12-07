@@ -907,6 +907,7 @@ export class GameEngine {
             energy: this.energy,
             switchCost: this.level.switchCost,
             cooldown: this.cooldown,
+            switchCooldown: this.level.switchCooldown,
             inputMode: this.input.lastInputMode
           },
           this.viewW,

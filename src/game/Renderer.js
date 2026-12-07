@@ -4,7 +4,7 @@ export class Renderer {
   }
 
   renderWorld(ctx, state, viewW, viewH, time) {
-    const { level, camera, player, shadows, selectedShadow, particles, switchRange, energy, switchCost, cooldown } = state;
+    const { level, camera, player, shadows, selectedShadow, particles, switchRange, energy, switchCost, cooldown, switchCooldown } = state;
     const zoom = camera.zoom ?? 1;
 
     ctx.clearRect(0, 0, viewW, viewH);
@@ -86,13 +86,39 @@ export class Renderer {
       ctx.arc(pc.x, pc.y, switchRange, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Tether line
-      ctx.strokeStyle = canSwitch ? 'rgba(155, 196, 226, 0.55)' : 'rgba(229, 19, 43, 0.5)';
+      // Curved trajectory arc
+      const midX = (pc.x + sc.x) * 0.5;
+      const midY = Math.min(pc.y, sc.y) - Math.min(95, dist * 0.24);
+      ctx.strokeStyle = canSwitch ? 'rgba(155, 196, 226, 0.58)' : 'rgba(229, 19, 43, 0.52)';
       ctx.lineWidth = 2;
-      ctx.setLineDash([5, 6]);
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -time * 28;
       ctx.beginPath();
       ctx.moveTo(pc.x, pc.y);
-      ctx.lineTo(sc.x, sc.y);
+      ctx.quadraticCurveTo(midX, midY, sc.x, sc.y);
+      ctx.stroke();
+
+      // Destination ghost silhouette preview
+      ctx.setLineDash([]);
+      ctx.fillStyle = canSwitch ? 'rgba(155, 196, 226, 0.16)' : 'rgba(229, 19, 43, 0.14)';
+      ctx.strokeStyle = canSwitch ? 'rgba(155, 196, 226, 0.45)' : 'rgba(229, 19, 43, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(selectedShadow.x + 2, selectedShadow.y + 2, player.w - 4, player.h - 2, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Diegetic switch cooldown arc around player's feet
+    if (cooldown > 0 && switchCooldown > 0) {
+      const ratio = Math.max(0, Math.min(1, 1 - cooldown / switchCooldown));
+      const pc = player.getCenter();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(155, 196, 226, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(pc.x, player.y + player.h - 2, 20, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * ratio);
       ctx.stroke();
       ctx.restore();
     }
