@@ -115,7 +115,7 @@ export class ShadowTarget {
         this.vx = 0;
       }
 
-      resolveEntityPhysics(this, level, dt, { carryDx });
+      resolveEntityPhysics(this, level, dt, { carryDx, role: 'shadow' });
 
       // Recover anchor shadow if it falls into the abyss
       if (this.y > level.height + 40) {

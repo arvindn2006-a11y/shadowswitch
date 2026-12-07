@@ -6,7 +6,7 @@ export class Platform {
     this.y = cfg.y;
     this.w = cfg.w;
     this.h = cfg.h;
-    this.type = cfg.type || 'solid'; // 'solid' | 'moving' | 'disappearing'
+    this.type = cfg.type || 'solid'; // 'solid' | 'moving' | 'disappearing' | 'crumbling'
     this.dx = 0;
     this.dy = 0;
     this.vx = 0;
@@ -20,12 +20,24 @@ export class Platform {
     this.speed = cfg.speed ?? 1.2;
     this.phase = cfg.phase ?? 0;
 
-    // Disappearing platform
+    // Disappearing / crumbling platform
     this.cycleOn = cfg.cycleOn ?? 2.8;
     this.cycleOff = cfg.cycleOff ?? 1.8;
     this.timer = cfg.offset ?? 0;
     this.active = true;
     this.warning = false;
+    this.crumbleDelay = cfg.crumbleDelay ?? 0.65;
+    this.respawnDelay = cfg.respawnDelay ?? 3.2;
+    this.crumbleState = 'idle'; // 'idle' | 'shaking' | 'gone'
+    this.crumbleTimer = 0;
+  }
+
+  triggerCrumble() {
+    if (this.type === 'crumbling' && this.crumbleState === 'idle') {
+      this.crumbleState = 'shaking';
+      this.crumbleTimer = this.crumbleDelay;
+      this.warning = true;
+    }
   }
 
   update(dt) {
@@ -52,6 +64,23 @@ export class Platform {
       this.timer = (this.timer + dt) % total;
       this.active = this.timer < this.cycleOn;
       this.warning = this.active && this.timer > this.cycleOn - 0.75;
+    } else if (this.type === 'crumbling') {
+      if (this.crumbleState === 'shaking') {
+        this.crumbleTimer -= dt;
+        if (this.crumbleTimer <= 0) {
+          this.crumbleState = 'gone';
+          this.crumbleTimer = this.respawnDelay;
+          this.active = false;
+          this.warning = false;
+        }
+      } else if (this.crumbleState === 'gone') {
+        this.crumbleTimer -= dt;
+        if (this.crumbleTimer <= 0) {
+          this.crumbleState = 'idle';
+          this.active = true;
+          this.warning = false;
+        }
+      }
     }
   }
 }
@@ -67,13 +96,21 @@ export class PressurePlate {
     this.wasPressed = false;
   }
 
-  update(player, shadows) {
+  update(player, shadows, blocks = []) {
     this.wasPressed = this.pressed;
     const zone = { x: this.x, y: this.y - 8, w: this.w, h: this.h + 8 };
     let active = aabbOverlap(player, zone);
     if (!active) {
       for (const s of shadows) {
         if (s.visible && aabbOverlap(s, zone)) {
+          active = true;
+          break;
+        }
+      }
+    }
+    if (!active && blocks) {
+      for (const b of blocks) {
+        if (aabbOverlap(b, zone)) {
           active = true;
           break;
         }
@@ -421,6 +458,40 @@ export class Checkpoint {
     this.w = 26;
     this.h = 42;
     this.activated = false;
+  }
+}
+
+export class PhaseBarrier {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w ?? 18;
+    this.h = cfg.h ?? 96;
+    this.kind = cfg.kind || 'shadow'; // 'shadow' blocks player (shadows pass), 'light' blocks shadows (player passes)
+  }
+}
+
+export class PushBlock {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.initialX = cfg.x;
+    this.initialY = cfg.y;
+    this.w = cfg.w ?? 34;
+    this.h = cfg.h ?? 34;
+    this.vx = 0;
+    this.vy = 0;
+    this.grounded = false;
+    this.standingPlatform = null;
+  }
+
+  reset() {
+    this.x = this.initialX;
+    this.y = this.initialY;
+    this.vx = 0;
+    this.vy = 0;
+    this.grounded = false;
+    this.standingPlatform = null;
   }
 }
 

@@ -4,7 +4,7 @@ import { InputManager } from '../engine/InputManager.js';
 import { ParticleSystem } from '../engine/ParticleSystem.js';
 import { LightingSystem } from '../engine/LightingSystem.js';
 import { Player } from './Player.js';
-import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity } from './Physics.js';
+import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity, resolveEntityPhysics } from './Physics.js';
 import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } from './LevelData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 
@@ -816,10 +816,24 @@ export class GameEngine {
       this.attemptShadowSwitch();
     }
 
+    // Update push blocks (player can push horizontally, blocks obey gravity)
+    if (this.level.blocks) {
+      for (const blk of this.level.blocks) {
+        blk.vx = 0;
+        if (Math.abs(this.player.vx) > 10 && Math.abs(this.player.y + this.player.h - (blk.y + blk.h)) < 18) {
+          const touchRight = Math.abs(this.player.x + this.player.w - blk.x) < 4 && this.player.vx > 0;
+          const touchLeft = Math.abs(this.player.x - (blk.x + blk.w)) < 4 && this.player.vx < 0;
+          if (touchRight) blk.vx = 115;
+          else if (touchLeft) blk.vx = -115;
+        }
+        resolveEntityPhysics(blk, this.level, dt, { role: 'block' });
+      }
+    }
+
     // Update plates, switches, lights, doors
     const triggerStates = {};
     for (const plate of this.level.plates) {
-      const justPressed = plate.update(this.player, this.level.shadows);
+      const justPressed = plate.update(this.player, this.level.shadows, this.level.blocks || []);
       if (justPressed) this.audio.playDoor();
       else if (!plate.pressed && plate.wasPressed) this.audio.playPlateRelease();
       triggerStates[plate.id] = plate.pressed;

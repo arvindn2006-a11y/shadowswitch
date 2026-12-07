@@ -22,9 +22,19 @@ export class Renderer {
     // Draw glowing energy conduits linking triggers to doors, lights, and exit
     this.drawConduits(ctx, level, time);
 
-    // Draw doors
+    // Draw doors & phase barriers
     for (const d of level.doors) {
       this.drawDoor(ctx, d);
+    }
+    if (level.barriers) {
+      for (const b of level.barriers) {
+        this.drawPhaseBarrier(ctx, b, time);
+      }
+    }
+    if (level.blocks) {
+      for (const blk of level.blocks) {
+        this.drawPushBlock(ctx, blk);
+      }
     }
 
     // Draw pressure plates
@@ -270,10 +280,10 @@ export class Renderer {
   }
 
   drawPlatform(ctx, p, theme, time) {
-    if (p.type === 'disappearing' && !p.active) {
+    if ((p.type === 'disappearing' || p.type === 'crumbling') && !p.active) {
       // Ghost outline
       ctx.save();
-      ctx.strokeStyle = 'rgba(120, 180, 255, 0.22)';
+      ctx.strokeStyle = p.type === 'crumbling' ? 'rgba(229, 19, 43, 0.25)' : 'rgba(120, 180, 255, 0.22)';
       ctx.setLineDash([4, 4]);
       ctx.strokeRect(p.x, p.y, p.w, p.h);
       ctx.restore();
@@ -283,6 +293,8 @@ export class Renderer {
     ctx.save();
     if (p.type === 'disappearing' && p.warning) {
       if (Math.floor(time * 16) % 2 === 0) ctx.globalAlpha = 0.5;
+    } else if (p.type === 'crumbling' && p.warning) {
+      ctx.translate(Math.sin(time * 55) * 2.5, 0);
     }
 
     const topColors = {
@@ -329,6 +341,9 @@ export class Renderer {
     } else if (p.type === 'disappearing') {
       ctx.fillStyle = '#e5132b';
       ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 3);
+    } else if (p.type === 'crumbling') {
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(p.x + 6, p.y + 2, p.w - 12, 3);
     }
 
     ctx.strokeStyle = 'rgba(150, 200, 255, 0.16)';
@@ -346,6 +361,32 @@ export class Renderer {
     ctx.strokeStyle = d.open ? '#9bc4e2' : '#e5132b';
     ctx.lineWidth = 2;
     ctx.strokeRect(d.x + 1, d.y + 1, d.w - 2, drawH - 2);
+    ctx.restore();
+  }
+
+  drawPhaseBarrier(ctx, b, time) {
+    ctx.save();
+    const isShadow = b.kind === 'shadow';
+    const color = isShadow ? '#e5132b' : '#9bc4e2';
+    ctx.fillStyle = isShadow ? 'rgba(229, 19, 43, 0.18)' : 'rgba(155, 196, 226, 0.18)';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 4]);
+    ctx.lineDashOffset = -time * 24;
+    ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+    ctx.restore();
+  }
+
+  drawPushBlock(ctx, blk) {
+    ctx.save();
+    ctx.fillStyle = '#181b26';
+    ctx.fillRect(blk.x, blk.y, blk.w, blk.h);
+    ctx.strokeStyle = '#9bc4e2';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(blk.x + 0.5, blk.y + 0.5, blk.w - 1, blk.h - 1);
+    ctx.fillStyle = '#e5132b';
+    ctx.fillRect(blk.x + blk.w * 0.35, blk.y + blk.h * 0.35, blk.w * 0.3, blk.h * 0.3);
     ctx.restore();
   }
 

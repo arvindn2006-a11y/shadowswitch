@@ -177,6 +177,10 @@ export class Player {
     this.onWall = 0;
     resolveEntityPhysics(this, level, dt, { carryDx });
 
+    if (this.grounded && this.standingPlatform && this.standingPlatform.type === 'crumbling') {
+      this.standingPlatform.triggerCrumble?.();
+    }
+
     if (this.justLanded) {
       this.landTimer = 0.14;
       this.squashX = 1.24;

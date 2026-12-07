@@ -7,11 +7,23 @@ export function aabbOverlap(a, b) {
   );
 }
 
-export function getSolidRects(level) {
+export function getSolidRects(level, role = 'player') {
   const solids = [];
   for (const p of level.platforms) {
-    if (p.type === 'disappearing' && !p.active) continue;
+    if ((p.type === 'disappearing' || p.type === 'crumbling') && !p.active) continue;
     solids.push(p);
+  }
+  if (level.barriers) {
+    for (const b of level.barriers) {
+      if ((role === 'player' && b.kind === 'shadow') || (role === 'shadow' && b.kind === 'light')) {
+        solids.push(b);
+      }
+    }
+  }
+  if (level.blocks && role !== 'block') {
+    for (const blk of level.blocks) {
+      solids.push(blk);
+    }
   }
   for (const d of level.doors) {
     const rect = d.getCollisionRect
@@ -100,9 +112,10 @@ export function resolveEntityPhysics(entity, level, dt, options = {}) {
   entity.vy = Math.min(maxFall, entity.vy + gravity * dt);
 
   // Horizontal move + collision
+  const role = options.role ?? 'player';
   const moveX = entity.vx * dt + (options.carryDx ?? 0);
   entity.x += moveX;
-  const solids = getSolidRects(level);
+  const solids = getSolidRects(level, role);
   for (const s of solids) {
     if (aabbOverlap(entity, s)) {
       if (moveX > 0) {
