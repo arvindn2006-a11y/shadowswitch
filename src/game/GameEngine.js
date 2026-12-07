@@ -525,11 +525,26 @@ export class GameEngine {
     const oldPY = this.player.y;
     const newPX = target.x;
     const newPY = target.y;
+    const wasAirborne = !this.player.grounded;
+    const wasWarningPlatform =
+      this.player.grounded &&
+      this.player.standingPlatform &&
+      this.player.standingPlatform.type === 'disappearing' &&
+      this.player.standingPlatform.warning;
+
+    for (let i = 0; i < 4; i++) {
+      const t = i / 4;
+      this.player.emitAfterimage(
+        oldPX + (newPX - oldPX) * t,
+        oldPY + (newPY - oldPY) * t,
+        this.player.facing
+      );
+    }
 
     this.player.x = newPX;
     this.player.y = newPY;
     this.player.vx *= 0.25;
-    this.player.vy = 0;
+    this.player.vy = wasAirborne ? -110 : 0;
     this.player.grounded = false;
     this.player.standingPlatform = null;
     this.player.triggerSwitchAnim();
@@ -547,6 +562,11 @@ export class GameEngine {
     }
 
     this.energy = Math.max(0, this.energy - this.level.switchCost);
+    if (wasWarningPlatform) {
+      this.energy = Math.min(this.level.maxEnergy, this.energy + 5);
+      this.score += 25;
+      this.showToast('Phase Mastery +5 Energy', 1.2);
+    }
     this.cooldown = this.level.switchCooldown;
     this.camera.snapBoostTimer = 0.35;
     this.switchSuccesses++;

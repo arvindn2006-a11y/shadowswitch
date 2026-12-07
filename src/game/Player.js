@@ -38,6 +38,7 @@ export class Player {
     this.damageAnimTimer = 0;
     this.squashX = 1;
     this.squashY = 1;
+    this.afterimages = [];
   }
 
   setSpawn(x, y) {
@@ -54,14 +55,23 @@ export class Player {
     this.standingPlatform = null;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.afterimages.length = 0;
     this.invulnTimer = 1.2;
     this.state = 'idle';
+  }
+
+  emitAfterimage(x = this.x, y = this.y, facing = this.facing) {
+    this.afterimages.push({ x, y, facing, life: 0.28, maxLife: 0.28 });
+    if (this.afterimages.length > 8) {
+      this.afterimages.shift();
+    }
   }
 
   triggerSwitchAnim() {
     this.switchAnimTimer = 0.28;
     this.squashX = 0.72;
     this.squashY = 1.28;
+    this.invulnTimer = Math.max(this.invulnTimer, 0.22);
   }
 
   triggerDamage(knockDir = 0) {
@@ -82,6 +92,12 @@ export class Player {
     if (this.landTimer > 0) this.landTimer -= dt;
     if (this.switchAnimTimer > 0) this.switchAnimTimer -= dt;
     if (this.damageAnimTimer > 0) this.damageAnimTimer -= dt;
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].life -= dt;
+      if (this.afterimages[i].life <= 0) {
+        this.afterimages.splice(i, 1);
+      }
+    }
 
     // Carry with moving platform (both horizontal and vertical)
     const carryPlatform = this.grounded ? this.standingPlatform : null;
@@ -215,6 +231,18 @@ export class Player {
   }
 
   render(ctx) {
+    for (let i = 0; i < this.afterimages.length; i++) {
+      const a = this.afterimages[i];
+      const alpha = Math.max(0, a.life / a.maxLife) * 0.42;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = i % 2 === 0 ? '#9bc4e2' : '#e5132b';
+      ctx.beginPath();
+      ctx.roundRect(a.x + 4, a.y + 4, this.w - 8, this.h - 4, 6);
+      ctx.fill();
+      ctx.restore();
+    }
+
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
       ctx.save();
       ctx.globalAlpha = 0.45;
