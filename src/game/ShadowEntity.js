@@ -19,6 +19,8 @@ export class ShadowTarget {
     this.facing = opts.facing ?? -1;
     this.isPrimary = opts.isPrimary ?? true;
     this.mode = opts.mode || 'anchor'; // 'anchor' | 'lightCast' | 'mirror'
+    this.mirrorAxisX = opts.mirrorAxisX ?? null;
+    this.pinned = false;
     this.lightSourceId = opts.lightSourceId || null;
     this.valid = true;
     this.invalidReason = '';
@@ -99,6 +101,20 @@ export class ShadowTarget {
       if (this.grounded && this.standingPlatform && this.standingPlatform.dy) {
         this.y += this.standingPlatform.dy;
       }
+
+      if (this.mode === 'mirror' && !this.pinned && player) {
+        this.vx = -player.vx * 0.92;
+        if (Math.abs(player.vx) > 5) {
+          this.facing = -Math.sign(player.vx);
+        }
+        if (this.grounded && player.vy < -320 && !player.grounded) {
+          this.vy = player.jumpSpeed * 0.94;
+          this.grounded = false;
+        }
+      } else if (this.mode === 'mirror' && this.pinned) {
+        this.vx = 0;
+      }
+
       resolveEntityPhysics(this, level, dt, { carryDx });
 
       // Recover anchor shadow if it falls into the abyss
