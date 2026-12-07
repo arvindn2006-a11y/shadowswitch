@@ -125,17 +125,18 @@ export class ParticleSystem {
     }
   }
 
-  emitAmbientMote(width, height, color = 'rgba(130, 210, 255, 0.55)') {
+  emitAmbientMote(width, height, color = null) {
     if (this.particles.length > 260) return;
+    const isCrimson = Math.random() < 0.35;
     this.particles.push({
       x: Math.random() * width,
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * 14,
       vy: -8 - Math.random() * 14,
-      size: 1.2 + Math.random() * 2.2,
+      size: 1.1 + Math.random() * 2.2,
       life: 2.5 + Math.random() * 2.5,
       maxLife: 5,
-      color,
+      color: color || (isCrimson ? 'rgba(229, 19, 43, 0.45)' : 'rgba(155, 196, 226, 0.5)'),
       gravity: 0,
       glow: true
     });
