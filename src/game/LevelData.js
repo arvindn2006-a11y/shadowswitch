@@ -427,8 +427,9 @@ export function createLevel(levelId) {
         y: 214,
         w: 26,
         h: 96,
-        triggerIds: ['sw_final'],
-        requireAll: true
+        triggerIds: ['p_final', 'sw_final'],
+        requireAll: true,
+        timedDuration: 8.5
       })
     ],
     plates: [
