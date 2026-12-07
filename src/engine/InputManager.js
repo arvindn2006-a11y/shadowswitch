@@ -24,6 +24,8 @@ export class InputManager {
 
     this.onAnyInteraction = null;
     this.onCanvasClick = null;
+    this.lastInputMode =
+      'ontouchstart' in window || navigator.maxTouchPoints > 0 ? 'touch' : 'keyboard';
 
     this.bindKeyboard();
     this.bindPointer();
@@ -42,6 +44,7 @@ export class InputManager {
         this.justPressed.add(code);
       }
       this.keys.add(code);
+      this.lastInputMode = 'keyboard';
       this.onAnyInteraction?.();
     });
 
@@ -75,6 +78,7 @@ export class InputManager {
     });
 
     this.canvas.addEventListener('mousedown', (e) => {
+      this.lastInputMode = 'keyboard';
       this.onAnyInteraction?.();
       updatePos(e.clientX, e.clientY);
       if (e.button === 0) {
@@ -86,6 +90,7 @@ export class InputManager {
     this.canvas.addEventListener(
       'touchstart',
       (e) => {
+        this.lastInputMode = 'touch';
         this.onAnyInteraction?.();
         if (e.touches.length > 0) {
           const t = e.touches[0];
@@ -106,8 +111,11 @@ export class InputManager {
       const start = (e) => {
         if (e.type === 'touchstart') {
           lastTouchTime = Date.now();
+          this.lastInputMode = 'touch';
         } else if (Date.now() - lastTouchTime < 500) {
           return;
+        } else {
+          this.lastInputMode = 'keyboard';
         }
         e.preventDefault();
         this.onAnyInteraction?.();

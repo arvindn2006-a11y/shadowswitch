@@ -116,8 +116,9 @@ export class Renderer {
 
     // Draw floating world hints (Level 1 tutorial signs)
     if (level.hints) {
+      const inputMode = state.inputMode || 'keyboard';
       for (const h of level.hints) {
-        this.drawWorldHint(ctx, h, time);
+        this.drawWorldHint(ctx, h, time, inputMode);
       }
     }
 
@@ -477,13 +478,14 @@ export class Renderer {
     ctx.restore();
   }
 
-  drawWorldHint(ctx, hint, time) {
+  drawWorldHint(ctx, hint, time, inputMode = 'keyboard') {
+    const label = inputMode === 'touch' && hint.touchText ? hint.touchText : hint.text;
     ctx.save();
     const alpha = 0.72 + 0.25 * Math.sin(time * 2.5);
     ctx.globalAlpha = alpha;
     ctx.font = '600 12px Inter, sans-serif';
     ctx.textAlign = 'center';
-    const width = ctx.measureText(hint.text).width + 20;
+    const width = ctx.measureText(label).width + 20;
     ctx.fillStyle = 'rgba(8, 12, 26, 0.78)';
     ctx.strokeStyle = 'rgba(86, 224, 255, 0.4)';
     ctx.beginPath();
@@ -491,7 +493,7 @@ export class Renderer {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#eef4ff';
-    ctx.fillText(hint.text, hint.x, hint.y + 1);
+    ctx.fillText(label, hint.x, hint.y + 1);
     ctx.restore();
   }
 }

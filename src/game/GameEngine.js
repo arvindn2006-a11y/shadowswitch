@@ -241,6 +241,7 @@ export class GameEngine {
     });
 
     // HUD & Pause buttons
+    onClick('btn-hud-fullscreen', () => this.toggleFullscreen());
     onClick('btn-hud-pause', () => this.pauseGame());
     onClick('btn-hud-restart', () => this.startLevel(this.currentLevelId));
     onClick('btn-resume', () => this.resumeGame());
@@ -273,6 +274,40 @@ export class GameEngine {
       this.startStoryForLevel(1);
     });
     onClick('btn-ending-menu', () => this.returnToMenu());
+
+    const fsBtn = document.getElementById('btn-hud-fullscreen');
+    if (fsBtn) {
+      const canFs = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+      if (!canFs) {
+        fsBtn.classList.add('hidden');
+      } else {
+        document.addEventListener('fullscreenchange', () => {
+          fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+        });
+      }
+    }
+  }
+
+  toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        const req =
+          document.documentElement.requestFullscreen ||
+          document.documentElement.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(document.documentElement)).catch(() => {
+            this.showToast('Fullscreen unavailable in this browser', 1.6);
+          });
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) {
+          Promise.resolve(exit.call(document)).catch(() => {});
+        }
+      }
+    } catch {
+      this.showToast('Fullscreen unavailable', 1.5);
+    }
   }
 
   syncSettingsUI() {
@@ -871,7 +906,8 @@ export class GameEngine {
             switchRange: this.level.switchRange,
             energy: this.energy,
             switchCost: this.level.switchCost,
-            cooldown: this.cooldown
+            cooldown: this.cooldown,
+            inputMode: this.input.lastInputMode
           },
           this.viewW,
           this.viewH,

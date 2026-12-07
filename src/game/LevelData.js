@@ -137,9 +137,24 @@ export function createLevel(levelId) {
       ],
       exit: new ExitPortal({ x: 1525, y: 302 }),
       hints: [
-        { x: 180, y: 420, text: 'A / D to Move  •  Space / W to Jump' },
-        { x: 760, y: 380, text: 'Chasm too wide! Press E or Click your Shadow to SWITCH' },
-        { x: 1360, y: 295, text: 'Switch again to reach the high ledge & Portal' }
+        {
+          x: 180,
+          y: 420,
+          text: 'A / D to Move  •  Space / W to Jump',
+          touchText: 'Use ◀ ▶ to Move  •  ▲ to Jump'
+        },
+        {
+          x: 760,
+          y: 380,
+          text: 'Chasm too wide! Press E or Click your Shadow to SWITCH',
+          touchText: 'Chasm too wide! Tap your Shadow or SWITCH'
+        },
+        {
+          x: 1360,
+          y: 295,
+          text: 'Switch again to reach the high ledge & Portal',
+          touchText: 'Tap Shadow or SWITCH again to reach the Portal'
+        }
       ]
     };
   }
