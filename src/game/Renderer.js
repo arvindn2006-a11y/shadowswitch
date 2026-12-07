@@ -293,9 +293,9 @@ export class Renderer {
     const slide = d.openProgress * (d.h - 8);
     const drawH = Math.max(8, d.h - slide);
     ctx.save();
-    ctx.fillStyle = d.open ? '#23304d' : '#3a2240';
+    ctx.fillStyle = d.open ? '#182234' : '#2a121c';
     ctx.fillRect(d.x, d.y, d.w, drawH);
-    ctx.strokeStyle = d.open ? '#56e0ff' : '#ff4d6d';
+    ctx.strokeStyle = d.open ? '#9bc4e2' : '#e5132b';
     ctx.lineWidth = 2;
     ctx.strokeRect(d.x + 1, d.y + 1, d.w - 2, drawH - 2);
     ctx.restore();
@@ -304,11 +304,11 @@ export class Renderer {
   drawPlate(ctx, plate) {
     ctx.save();
     const yOff = plate.pressed ? 5 : 0;
-    ctx.fillStyle = '#1c2438';
+    ctx.fillStyle = '#181c28';
     ctx.fillRect(plate.x - 4, plate.y + 6, plate.w + 8, 6);
-    ctx.fillStyle = plate.pressed ? '#56e0ff' : '#ff9f43';
-    ctx.shadowColor = plate.pressed ? '#56e0ff' : '#ff9f43';
-    ctx.shadowBlur = plate.pressed ? 12 : 4;
+    ctx.fillStyle = plate.pressed ? '#9bc4e2' : '#e5132b';
+    ctx.shadowColor = plate.pressed ? '#9bc4e2' : '#e5132b';
+    ctx.shadowBlur = plate.pressed ? 12 : 6;
     ctx.fillRect(plate.x, plate.y + yOff, plate.w, 6);
     ctx.restore();
   }
@@ -317,10 +317,10 @@ export class Renderer {
     ctx.save();
     const cx = sw.x + sw.w / 2;
     const cy = sw.y + sw.h / 2;
-    ctx.fillStyle = '#252f4a';
+    ctx.fillStyle = '#1d2232';
     ctx.fillRect(cx - 5, sw.y + 10, 10, sw.h - 10);
-    ctx.fillStyle = sw.active ? '#56e0ff' : '#ffd166';
-    ctx.shadowColor = sw.active ? '#56e0ff' : '#ffd166';
+    ctx.fillStyle = sw.active ? '#9bc4e2' : '#e5132b';
+    ctx.shadowColor = sw.active ? '#9bc4e2' : '#e5132b';
     ctx.shadowBlur = 12 + Math.sin(time * 5) * 3;
     ctx.beginPath();
     ctx.moveTo(cx, sw.y);
@@ -485,8 +485,8 @@ export class Renderer {
 
   drawLightEmitter(ctx, light) {
     ctx.save();
-    ctx.fillStyle = light.enabled ? '#88e5ff' : '#3a4563';
-    ctx.shadowColor = light.enabled ? '#56e0ff' : 'transparent';
+    ctx.fillStyle = light.enabled ? '#9bc4e2' : '#2e3446';
+    ctx.shadowColor = light.enabled ? '#9bc4e2' : 'transparent';
     ctx.shadowBlur = light.enabled ? 14 : 0;
     ctx.beginPath();
     ctx.arc(light.x, light.y, 9, 0, Math.PI * 2);
@@ -512,13 +512,13 @@ export class Renderer {
     ctx.font = '600 12px Inter, sans-serif';
     ctx.textAlign = 'center';
     const width = ctx.measureText(label).width + 20;
-    ctx.fillStyle = 'rgba(8, 12, 26, 0.78)';
-    ctx.strokeStyle = 'rgba(86, 224, 255, 0.4)';
+    ctx.fillStyle = 'rgba(7, 9, 16, 0.84)';
+    ctx.strokeStyle = 'rgba(155, 196, 226, 0.42)';
     ctx.beginPath();
     ctx.roundRect(hint.x - width / 2, hint.y - 16, width, 26, 8);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#eef4ff';
+    ctx.fillStyle = '#f4f1ec';
     ctx.fillText(label, hint.x, hint.y + 1);
     ctx.restore();
   }
@@ -533,39 +533,62 @@ export function renderEndingCanvas(canvas, time) {
 
   // Night sky backdrop
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#05060a');
-  grad.addColorStop(1, '#1a0a10');
+  grad.addColorStop(0, '#040509');
+  grad.addColorStop(1, '#1a0910');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
+  // Drifting celestial embers
+  for (let i = 0; i < 18; i++) {
+    const ex = ((i * 53 + time * 12) % w + w) % w;
+    const ey = ((h - 28) - ((i * 37 + time * (10 + (i % 4) * 3)) % (h - 28)));
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(155, 196, 226, 0.45)' : 'rgba(229, 19, 43, 0.45)';
+    ctx.fillRect(ex, ey, 2, 2);
+  }
+
   // Ground stone
-  ctx.fillStyle = '#181a24';
+  ctx.fillStyle = '#141620';
   ctx.fillRect(0, h - 24, w, 24);
+  ctx.fillStyle = '#262b38';
+  ctx.fillRect(0, h - 24, w, 4);
 
   // Glowing harmony aura
-  const aura = ctx.createRadialGradient(w / 2, h - 46, 8, w / 2, h - 46, 95);
+  const aura = ctx.createRadialGradient(w / 2, h - 46, 8, w / 2, h - 46, 105);
   aura.addColorStop(0, 'rgba(229, 19, 43, 0.32)');
+  aura.addColorStop(0.55, 'rgba(155, 196, 226, 0.14)');
   aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = aura;
   ctx.fillRect(0, 0, w, h);
 
   const bob = Math.sin(time * 2.4) * 2;
-  // Player standing left of center
+  // Player standing left of center with crimson scarf
   ctx.save();
-  ctx.translate(w / 2 - 22, h - 24);
-  ctx.fillStyle = '#2a3966';
+  ctx.translate(w / 2 - 24, h - 24);
+  const scarfWave = Math.sin(time * 5) * 3;
+  ctx.fillStyle = '#e5132b';
+  ctx.beginPath();
+  ctx.moveTo(-4, -29 + bob);
+  ctx.quadraticCurveTo(-16, -26 + bob + scarfWave, -22, -18 + bob + scarfWave);
+  ctx.quadraticCurveTo(-12, -17 + bob, -4, -23 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#181a24';
   ctx.beginPath();
   ctx.moveTo(-9, 0);
-  ctx.lineTo(-6, -32 + bob);
-  ctx.lineTo(6, -32 + bob);
+  ctx.lineTo(-7, -32 + bob);
+  ctx.lineTo(7, -32 + bob);
   ctx.lineTo(9, 0);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#1a2340';
+  ctx.strokeStyle = 'rgba(155, 196, 226, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = '#141620';
   ctx.beginPath();
   ctx.arc(0, -37 + bob, 8, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#56e0ff';
+  ctx.fillStyle = '#9bc4e2';
   ctx.beginPath();
   ctx.arc(3, -37 + bob, 1.8, 0, Math.PI * 2);
   ctx.fill();
@@ -573,9 +596,9 @@ export function renderEndingCanvas(canvas, time) {
 
   // Shadow standing right of center
   ctx.save();
-  ctx.translate(w / 2 + 22, h - 24);
-  ctx.fillStyle = 'rgba(10, 10, 24, 0.92)';
-  ctx.strokeStyle = '#9d6bff';
+  ctx.translate(w / 2 + 24, h - 24);
+  ctx.fillStyle = 'rgba(5, 6, 10, 0.94)';
+  ctx.strokeStyle = '#e5132b';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(-9, 0);
@@ -585,7 +608,7 @@ export function renderEndingCanvas(canvas, time) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#b794ff';
+  ctx.fillStyle = '#9bc4e2';
   ctx.beginPath();
   ctx.arc(-3, -37 - bob, 1.8, 0, Math.PI * 2);
   ctx.fill();
