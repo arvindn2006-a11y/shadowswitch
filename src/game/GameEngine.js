@@ -375,6 +375,7 @@ export class GameEngine {
       triggerStates[plate.id] = plate.pressed;
     }
     for (const sw of this.level.switches) {
+      sw.resetInteractionState();
       triggerStates[sw.id] = sw.active;
     }
     for (const door of this.level.doors) {

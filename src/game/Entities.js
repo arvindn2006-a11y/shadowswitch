@@ -91,18 +91,32 @@ export class LightSwitch {
     this.y = cfg.y;
     this.w = 24;
     this.h = 34;
-    this.active = cfg.initialActive ?? false;
+    this.initialActive = cfg.initialActive ?? false;
+    this.active = this.initialActive;
     this.cooldown = 0;
+    this.wasTouched = false;
     this.targetIds = cfg.targetIds || [];
   }
 
-  update(dt, player, shadows) {
-    if (this.cooldown > 0) this.cooldown -= dt;
-    if (this.cooldown > 0) return false;
+  resetInteractionState() {
+    this.cooldown = 0;
+    this.wasTouched = false;
+  }
 
-    let touched = aabbOverlap(player, this);
-    if (!touched) {
-      for (const s of shadows) {
+  reset() {
+    this.active = this.initialActive;
+    this.resetInteractionState();
+  }
+
+  update(dt, player, shadows = []) {
+    if (this.cooldown > 0) {
+      this.cooldown = Math.max(0, this.cooldown - dt);
+    }
+
+    let touched = !!(player && aabbOverlap(player, this));
+    if (!touched && shadows) {
+      for (let i = 0; i < shadows.length; i++) {
+        const s = shadows[i];
         if (s.visible && aabbOverlap(s, this)) {
           touched = true;
           break;
@@ -110,9 +124,12 @@ export class LightSwitch {
       }
     }
 
-    if (touched) {
+    const justEntered = touched && !this.wasTouched;
+    this.wasTouched = touched;
+
+    if (justEntered && this.cooldown <= 0) {
       this.active = !this.active;
-      this.cooldown = 0.85;
+      this.cooldown = 0.45;
       return true;
     }
     return false;

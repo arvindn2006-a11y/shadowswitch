@@ -50,9 +50,13 @@ export class InputManager {
 
     window.addEventListener('blur', () => {
       this.keys.clear();
+      this.justPressed.clear();
       this.touch.left = false;
       this.touch.right = false;
       this.touch.jump = false;
+      this.touch.jumpJustPressed = false;
+      this.touch.switchJustPressed = false;
+      document.querySelectorAll('.touch-btn.pressed').forEach((el) => el.classList.remove('pressed'));
     });
   }
 
@@ -92,17 +96,31 @@ export class InputManager {
   }
 
   bindTouchButtons() {
+    let lastTouchTime = 0;
     const bindHold = (id, onDown, onUp) => {
       const el = document.getElementById(id);
       if (!el) return;
+      let active = false;
       const start = (e) => {
+        if (e.type === 'touchstart') {
+          lastTouchTime = Date.now();
+        } else if (Date.now() - lastTouchTime < 500) {
+          return;
+        }
         e.preventDefault();
         this.onAnyInteraction?.();
+        if (active) return;
+        active = true;
         el.classList.add('pressed');
         onDown();
       };
       const end = (e) => {
+        if (e.type !== 'touchend' && e.type !== 'touchcancel' && Date.now() - lastTouchTime < 500) {
+          return;
+        }
         e.preventDefault();
+        if (!active) return;
+        active = false;
         el.classList.remove('pressed');
         onUp();
       };
