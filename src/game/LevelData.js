@@ -9,7 +9,9 @@ import {
   Crystal,
   EnergyOrb,
   Checkpoint,
-  ExitPortal
+  ExitPortal,
+  PhaseBarrier,
+  PushBlock
 } from './Entities.js';
 import { ShadowTarget } from './ShadowEntity.js';
 
@@ -61,6 +63,30 @@ export const LEVEL_META = [
     storyText:
       'At the summit of the Celestial Fortress awaits the final trial. Awaken the ancient light mechanisms, cross the central abyss, and unite light and shadow to claim your freedom.',
     cardGradient: 'linear-gradient(135deg, #0a0508 0%, #52101d 100%)'
+  },
+  {
+    id: 5,
+    name: 'The Mirror Sanctum',
+    subtitle: 'Symmetry Chamber of Echoes',
+    difficulty: 'Hard',
+    theme: 'temple',
+    chapter: 'CHAPTER V',
+    storyTitle: 'The Mirror Sanctum',
+    storyText:
+      'Deep beneath the temple lies the Mirror Sanctum, where shadows move in reverse symmetry and ancient monoliths must hold crumbling stone gates.',
+    cardGradient: 'linear-gradient(135deg, #0c070d 0%, #2a1836 100%)'
+  },
+  {
+    id: 6,
+    name: 'The Eclipse Spire',
+    subtitle: 'Ascent of the Crimson Moon',
+    difficulty: 'Master',
+    theme: 'fortress',
+    chapter: 'CHAPTER VI',
+    storyTitle: 'The Eclipse Spire',
+    storyText:
+      'At the highest spire of the Eclipse, phase barriers sever flesh from shadow. Ascend the moving monoliths and unite both halves to master the spire.',
+    cardGradient: 'linear-gradient(135deg, #060409 0%, #681022 100%)'
   }
 ];
 
@@ -402,11 +428,12 @@ export function createLevel(levelId) {
     };
   }
 
-  // LEVEL 4 — THE FINAL SHADOW TRIAL
-  return {
-    ...meta,
-    width: 2220,
-    height: 740,
+  if (levelId === 4) {
+    // LEVEL 4 — THE FINAL SHADOW TRIAL
+    return {
+      ...meta,
+      width: 2220,
+      height: 740,
     ambientDarkness: 0.58,
     maxEnergy: 90,
     switchCost: 20,
@@ -537,6 +564,217 @@ export function createLevel(levelId) {
     hints: [
       { x: 340, y: 495, text: 'Stage 1: Awaken the Light Mechanism' },
       { x: 1330, y: 310, text: 'Stage 4: Shadow Switch across the Central Abyss!' }
+    ]
+  };
+  }
+
+  if (levelId === 5) {
+    // LEVEL 5 — THE MIRROR SANCTUM
+    return {
+      ...meta,
+      width: 2040,
+      height: 700,
+      ambientDarkness: 0.56,
+      maxEnergy: 100,
+      switchCost: 20,
+      switchRange: 500,
+      switchCooldown: 0.6,
+      objective: 'Use the Mirror Shadow and Monolith Block to unseal the Sanctum Exit',
+      spawn: { x: 65, y: 480 },
+      platforms: [
+        new Platform({ x: 0, y: 540, w: 460, h: 160 }),
+        new Platform({ type: 'crumbling', x: 510, y: 500, w: 110, h: 22 }),
+        new Platform({ x: 670, y: 480, w: 340, h: 220 }),
+        new Platform({
+          type: 'moving',
+          x: 1060,
+          y: 460,
+          endX: 1220,
+          endY: 390,
+          w: 110,
+          h: 22,
+          speed: 1.35
+        }),
+        new Platform({ x: 1360, y: 390, w: 300, h: 310 }),
+        new Platform({ x: 1710, y: 350, w: 330, h: 350 })
+      ],
+      doors: [
+        new MechanicalDoor({
+          id: 'd_sanctum',
+          x: 1735,
+          y: 254,
+          w: 26,
+          h: 96,
+          triggerIds: ['p_monolith', 'sw_mirror'],
+          requireAll: true
+        })
+      ],
+      plates: [
+        new PressurePlate({ id: 'p_monolith', x: 330, y: 530, w: 50 }),
+        new PressurePlate({ id: 'p_mid', x: 880, y: 470, w: 50 })
+      ],
+      switches: [
+        new LightSwitch({ id: 'sw_mirror', x: 1560, y: 356, targetIds: ['d_sanctum'] })
+      ],
+      lights: [
+        new LightSource({ id: 'l5_1', x: 240, y: 340, radius: 280, type: 'ambient' }),
+        new LightSource({
+          id: 'l5_spot',
+          x: 1480,
+          y: 160,
+          radius: 340,
+          type: 'spotlight',
+          angle: Math.PI * 0.48,
+          spread: 0.4
+        }),
+        new LightSource({ id: 'l5_exit', x: 1920, y: 260, radius: 260, type: 'ambient' })
+      ],
+      shadows: [
+        new ShadowTarget(760, 436, { id: 's_mirror', isPrimary: true, mode: 'mirror' }),
+        new ShadowTarget(1440, 346, { id: 's_sanctum', isPrimary: false, mode: 'anchor' })
+      ],
+      blocks: [
+        new PushBlock({ x: 220, y: 506, w: 34, h: 34 })
+      ],
+      barriers: [],
+      hazards: [
+        new Hazard({ type: 'spikes', x: 700, y: 462, w: 52, h: 18 }),
+        new Hazard({ type: 'blade', x: 1140, y: 375, moveX: 0, moveY: 50, speed: 2.1, radius: 19 }),
+        new Hazard({ type: 'spikes', x: 1460, y: 372, w: 50, h: 18 })
+      ],
+      enemies: [
+        new Enemy({ x: 780, y: 442, minX: 760, maxX: 960, speed: 92 })
+      ],
+      crystals: [
+        new Crystal({ x: 180, y: 495 }),
+        new Crystal({ x: 555, y: 445 }),
+        new Crystal({ x: 1135, y: 340 }),
+        new Crystal({ x: 1520, y: 340 })
+      ],
+      energyOrbs: [
+        new EnergyOrb({ x: 400, y: 495, amount: 45 }),
+        new EnergyOrb({ x: 960, y: 435, amount: 45 }),
+        new EnergyOrb({ x: 1400, y: 345, amount: 45 })
+      ],
+      checkpoints: [
+        new Checkpoint({ x: 690, y: 438 }),
+        new Checkpoint({ x: 1380, y: 348 })
+      ],
+      exit: new ExitPortal({ x: 1930, y: 282, requiredTriggers: ['sw_mirror'] }),
+      hints: [
+        {
+          x: 240,
+          y: 445,
+          text: 'Push the Monolith onto the Plate  •  Mirror Shadow moves opposite you!',
+          touchText: 'Push the Monolith onto the Plate  •  Press ⇄ to Cycle Shadows'
+        }
+      ]
+    };
+  }
+
+  // LEVEL 6 — THE ECLIPSE SPIRE
+  return {
+    ...meta,
+    width: 1760,
+    height: 820,
+    ambientDarkness: 0.6,
+    maxEnergy: 100,
+    switchCost: 20,
+    switchRange: 500,
+    switchCooldown: 0.58,
+    objective: 'Bypass the Phase Barrier and ascend the Eclipse Spire',
+    spawn: { x: 65, y: 620 },
+    platforms: [
+      new Platform({ x: 0, y: 680, w: 420, h: 140 }),
+      new Platform({ x: 470, y: 640, w: 320, h: 180 }),
+      new Platform({ type: 'crumbling', x: 840, y: 580, w: 110, h: 22 }),
+      new Platform({
+        type: 'moving',
+        x: 990,
+        y: 540,
+        endX: 990,
+        endY: 410,
+        w: 115,
+        h: 22,
+        speed: 1.45
+      }),
+      new Platform({ x: 1140, y: 410, w: 260, h: 410 }),
+      new Platform({ x: 1440, y: 320, w: 320, h: 500 })
+    ],
+    doors: [
+      new MechanicalDoor({
+        id: 'd_spire',
+        x: 1475,
+        y: 224,
+        w: 26,
+        h: 96,
+        triggerIds: ['sw_spire'],
+        requireAll: true
+      })
+    ],
+    plates: [],
+    switches: [
+      new LightSwitch({ id: 'sw_spire', x: 1340, y: 376, targetIds: ['d_spire'] })
+    ],
+    lights: [
+      new LightSource({ id: 'l6_1', x: 220, y: 500, radius: 280, type: 'ambient' }),
+      new LightSource({
+        id: 'l6_sweep',
+        x: 1380,
+        y: 120,
+        radius: 360,
+        type: 'sweeping',
+        moveRangeX: 85,
+        speed: 1.25,
+        angle: Math.PI * 0.44,
+        spread: 0.38,
+        shadowLandingPoints: [{ x: 1520, y: 320 }]
+      }),
+      new LightSource({ id: 'l6_exit', x: 1640, y: 230, radius: 260, type: 'ambient' })
+    ],
+    shadows: [
+      new ShadowTarget(620, 596, { id: 's_barrier', isPrimary: false, mode: 'anchor' }),
+      new ShadowTarget(1520, 276, {
+        id: 's_spire',
+        isPrimary: true,
+        mode: 'lightCast',
+        lightSourceId: 'l6_sweep'
+      })
+    ],
+    blocks: [],
+    barriers: [
+      new PhaseBarrier({ x: 540, y: 544, w: 18, h: 96, kind: 'shadow' })
+    ],
+    hazards: [
+      new Hazard({ type: 'spikes', x: 670, y: 622, w: 50, h: 18 }),
+      new Hazard({ type: 'blade', x: 1045, y: 455, moveX: 55, moveY: 0, speed: 2.1, radius: 19 }),
+      new Hazard({ type: 'spikes', x: 1220, y: 392, w: 48, h: 18 })
+    ],
+    enemies: [
+      new Enemy({ x: 580, y: 602, minX: 565, maxX: 660, speed: 88 }),
+      new Enemy({ x: 1260, y: 372, minX: 1275, maxX: 1385, speed: 95 })
+    ],
+    crystals: [
+      new Crystal({ x: 300, y: 635 }),
+      new Crystal({ x: 740, y: 595 }),
+      new Crystal({ x: 1040, y: 360 }),
+      new Crystal({ x: 1560, y: 265 })
+    ],
+    energyOrbs: [
+      new EnergyOrb({ x: 370, y: 635, amount: 45 }),
+      new EnergyOrb({ x: 1170, y: 365, amount: 50 })
+    ],
+    checkpoints: [
+      new Checkpoint({ x: 1160, y: 368 })
+    ],
+    exit: new ExitPortal({ x: 1640, y: 252, requiredTriggers: ['sw_spire'] }),
+    hints: [
+      {
+        x: 540,
+        y: 515,
+        text: 'Crimson Barrier blocks flesh — Shadow Switch across!',
+        touchText: 'Crimson Barrier blocks you — Tap Shadow to SWITCH!'
+      }
     ]
   };
 }
