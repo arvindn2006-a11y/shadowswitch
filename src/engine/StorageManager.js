@@ -13,7 +13,9 @@ const DEFAULT_SETTINGS = {
   musicVolume: 0.65,
   sfxVolume: 0.8,
   muted: false,
-  forceTouch: false
+  forceTouch: false,
+  haptics: true,
+  screenShake: true
 };
 
 function createDefaultSave(levelCount) {

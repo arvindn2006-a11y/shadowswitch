@@ -48,12 +48,25 @@ export class GameEngine {
     this.toastTimer = 0;
     this.lastInvalidFeedbackTime = 0;
     this.popups = [];
+    this.shakeTrauma = 0;
+    this.hitStopTimer = 0;
+    this.portalPullTimer = 0;
     this.lastFrameTime = performance.now();
 
     this.setupCallbacks();
     this.bindUI();
     this.handleResize();
     window.addEventListener('resize', () => this.handleResize());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (this.state === 'PLAYING') {
+          this.pauseGame();
+        }
+        this.audio.suspend();
+      } else {
+        this.audio.resume();
+      }
+    });
     this.updateTouchVisibility();
     this.showScreen(null);
     window.addEventListener(
@@ -149,6 +162,7 @@ export class GameEngine {
     const onClick = (id, fn) => {
       document.getElementById(id)?.addEventListener('click', () => {
         this.audio.unlock();
+        this.audio.playUiClick();
         fn();
       });
     };
@@ -379,6 +393,10 @@ export class GameEngine {
     this.manualShadowTarget = null;
     this.particles.clear();
     this.popups.length = 0;
+    this.shakeTrauma = 0;
+    this.hitStopTimer = 0;
+    this.portalPullTimer = 0;
+    this.triggerCurtain();
 
     this.camera.zoom = this.computeCameraZoom();
     this.camera.lookAheadX = 0;
@@ -456,6 +474,29 @@ export class GameEngine {
       if (s.mode !== 'lightCast' && (!s.valid || s.y > this.level.height)) {
         s.recoverToSafeAnchor(this.level);
       }
+    }
+  }
+
+  triggerCurtain() {
+    const curtain = document.getElementById('transition-curtain');
+    if (!curtain) return;
+    curtain.classList.add('active');
+    requestAnimationFrame(() => {
+      setTimeout(() => curtain.classList.remove('active'), 90);
+    });
+  }
+
+  addShake(amount) {
+    if (this.storage.getSettings().screenShake === false) return;
+    this.shakeTrauma = Math.min(1, this.shakeTrauma + amount);
+  }
+
+  vibrate(ms) {
+    if (this.storage.getSettings().haptics === false) return;
+    try {
+      navigator.vibrate?.(ms);
+    } catch {
+      // Ignore unsupported environments
     }
   }
 
@@ -575,6 +616,8 @@ export class GameEngine {
     this.score += 50;
 
     this.audio.playSwitch();
+    this.addShake(0.22);
+    this.vibrate(15);
     this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
     this.spawnPopup(sc.x, sc.y - 26, '+50 SWITCH', '#9bc4e2');
   }
@@ -778,6 +821,7 @@ export class GameEngine {
     for (const plate of this.level.plates) {
       const justPressed = plate.update(this.player, this.level.shadows);
       if (justPressed) this.audio.playDoor();
+      else if (!plate.pressed && plate.wasPressed) this.audio.playPlateRelease();
       triggerStates[plate.id] = plate.pressed;
     }
     for (const sw of this.level.switches) {
@@ -804,6 +848,9 @@ export class GameEngine {
         const dir = Math.sign(this.player.x - haz.x) || -1;
         if (this.player.triggerDamage(dir)) {
           this.audio.playDamage();
+          this.addShake(0.55);
+          this.hitStopTimer = 0.045;
+          this.vibrate(35);
           this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
           if (this.player.health <= 0) {
             this.triggerFailure('Struck by an ancient trap.');
@@ -819,6 +866,9 @@ export class GameEngine {
         const dir = Math.sign(this.player.x - enemy.x) || -1;
         if (this.player.triggerDamage(dir)) {
           this.audio.playDamage();
+          this.addShake(0.55);
+          this.hitStopTimer = 0.045;
+          this.vibrate(35);
           this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
           if (this.player.health <= 0) {
             this.triggerFailure('Defeated by a Shadow Sentinel.');
@@ -835,7 +885,7 @@ export class GameEngine {
         c.collected = true;
         this.crystalsCollected++;
         this.score += 150;
-        this.audio.playCrystal();
+        this.audio.playCrystal(this.crystalsCollected);
         this.particles.emit({ x: c.x + 10, y: c.y + 12, count: 14, color: '#ffd166' });
         this.spawnPopup(c.x + 10, c.y, '+150', '#ffd166');
       }
@@ -857,6 +907,7 @@ export class GameEngine {
       if (!cp.activated && aabbOverlap(this.player, cp)) {
         cp.activated = true;
         this.player.setSpawn(cp.x, cp.y - 6);
+        this.audio.playCheckpoint();
         this.showToast('Checkpoint Activated', 1.5);
         this.spawnPopup(cp.x + 13, cp.y - 10, 'CHECKPOINT', '#70f8ba');
       }
@@ -866,6 +917,8 @@ export class GameEngine {
     if (this.player.y > this.level.height + 40) {
       this.player.health -= 1;
       this.audio.playDamage();
+      this.addShake(0.6);
+      this.vibrate(40);
       if (this.player.health <= 0) {
         this.triggerFailure('You fell into the shadow abyss.');
         return;
@@ -879,9 +932,29 @@ export class GameEngine {
       this.energy = Math.max(this.energy, this.level.switchCost);
     }
 
-    // Exit Portal
+    // Exit Portal (with smooth swirl-in pull animation)
+    if (this.portalPullTimer > 0) {
+      this.portalPullTimer -= dt;
+      const ex = this.level.exit.x + this.level.exit.w / 2 - this.player.w / 2;
+      const ey = this.level.exit.y + this.level.exit.h / 2 - this.player.h / 2;
+      this.player.x += (ex - this.player.x) * Math.min(1, dt * 14);
+      this.player.y += (ey - this.player.y) * Math.min(1, dt * 14);
+      this.player.vx = 0;
+      this.player.vy = 0;
+      if (this.portalPullTimer <= 0) {
+        this.completeLevel();
+      }
+      return;
+    }
     if (this.level.exit.unlocked && aabbOverlap(this.player, this.level.exit)) {
-      this.completeLevel();
+      this.portalPullTimer = 0.32;
+      this.particles.emitWave(
+        this.level.exit.x + this.level.exit.w / 2,
+        this.level.exit.y + this.level.exit.h / 2,
+        '#9bc4e2',
+        90,
+        0.35
+      );
       return;
     }
 
@@ -932,13 +1005,29 @@ export class GameEngine {
     this.worldTime += dt;
 
     if (this.state === 'PLAYING') {
-      this.updatePlaying(dt);
+      if (this.hitStopTimer > 0) {
+        this.hitStopTimer = Math.max(0, this.hitStopTimer - dt);
+      } else {
+        this.updatePlaying(dt);
+      }
+      if (this.shakeTrauma > 0) {
+        this.shakeTrauma = Math.max(0, this.shakeTrauma - dt * 2.8);
+      }
       if (this.state === 'PLAYING' && this.level) {
+        const shakeMag = this.shakeTrauma * this.shakeTrauma * 10;
+        const renderCam =
+          shakeMag > 0.1
+            ? {
+                ...this.camera,
+                x: this.camera.x + (Math.random() * 2 - 1) * shakeMag,
+                y: this.camera.y + (Math.random() * 2 - 1) * shakeMag
+              }
+            : this.camera;
         this.renderer.renderWorld(
           this.ctx,
           {
             level: this.level,
-            camera: this.camera,
+            camera: renderCam,
             player: this.player,
             shadows: this.level.shadows,
             selectedShadow: this.selectedShadow,
