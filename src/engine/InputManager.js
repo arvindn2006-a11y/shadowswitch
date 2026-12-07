@@ -223,6 +223,10 @@ export class InputManager {
     return this.justPressed.has('KeyR');
   }
 
+  isPinPressed() {
+    return this.justPressed.has('KeyP');
+  }
+
   endFrame() {
     this.justPressed.clear();
     this.touch.jumpJustPressed = false;

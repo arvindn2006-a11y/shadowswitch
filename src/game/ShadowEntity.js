@@ -239,6 +239,14 @@ export class ShadowTarget {
     ctx.arc(3.5, -35 + sway, 1.8, 0, Math.PI * 2);
     ctx.fill();
 
+    // Pin badge for anchored/mirror shadows
+    if (this.pinned) {
+      ctx.fillStyle = '#9bc4e2';
+      ctx.beginPath();
+      ctx.arc(0, -47 + sway, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Invalid X marker
     if (isSelected && !canSwitch) {
       ctx.strokeStyle = '#ff4d6d';

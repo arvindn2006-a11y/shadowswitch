@@ -755,6 +755,10 @@ export class GameEngine {
     if (this.input.isCyclePressed()) {
       this.cycleShadowTarget();
     }
+    if (this.input.isPinPressed() && this.selectedShadow && this.selectedShadow.mode !== 'lightCast') {
+      this.selectedShadow.pinned = !this.selectedShadow.pinned;
+      this.showToast(this.selectedShadow.pinned ? 'Shadow Pinned' : 'Shadow Unpinned', 1.1);
+    }
     this.selectedShadow = this.findBestShadowTarget();
 
     // Handle Shadow Switch key / touch button
