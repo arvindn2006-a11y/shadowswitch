@@ -64,8 +64,20 @@ export const LEVEL_META = [
   }
 ];
 
+export function getLevelCount() {
+  return LEVEL_META.length;
+}
+
+export function getLevelMeta(levelId) {
+  return LEVEL_META.find((m) => m.id === levelId) || LEVEL_META[0];
+}
+
+export function isFinalLevel(levelId) {
+  return levelId >= LEVEL_META.length;
+}
+
 export function createLevel(levelId) {
-  const meta = LEVEL_META.find((m) => m.id === levelId) || LEVEL_META[0];
+  const meta = getLevelMeta(levelId);
 
   if (levelId === 1) {
     return {

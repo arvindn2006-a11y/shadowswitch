@@ -1,46 +1,65 @@
+import { LEVEL_META } from '../game/LevelData.js';
+
 const STORAGE_KEY = 'shadow_switch_save_v1';
 
-const DEFAULT_SAVE = {
-  unlockedLevel: 1,
-  levels: {
-    1: { completed: false, bestScore: 0, bestTime: null, rating: null },
-    2: { completed: false, bestScore: 0, bestTime: null, rating: null },
-    3: { completed: false, bestScore: 0, bestTime: null, rating: null },
-    4: { completed: false, bestScore: 0, bestTime: null, rating: null }
-  },
-  settings: {
-    musicVolume: 0.65,
-    sfxVolume: 0.8,
-    muted: false,
-    forceTouch: false
-  }
+const DEFAULT_LEVEL_RECORD = {
+  completed: false,
+  bestScore: 0,
+  bestTime: null,
+  rating: null
 };
 
+const DEFAULT_SETTINGS = {
+  musicVolume: 0.65,
+  sfxVolume: 0.8,
+  muted: false,
+  forceTouch: false
+};
+
+function createDefaultSave(levelCount) {
+  const levels = {};
+  for (let id = 1; id <= levelCount; id++) {
+    levels[id] = { ...DEFAULT_LEVEL_RECORD };
+  }
+  return {
+    unlockedLevel: 1,
+    levels,
+    settings: { ...DEFAULT_SETTINGS }
+  };
+}
+
 export class StorageManager {
-  constructor() {
+  constructor(levelCount = LEVEL_META.length) {
+    this.levelCount = Math.max(1, levelCount);
     this.data = this.load();
   }
 
   load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(DEFAULT_SAVE);
+      if (!raw) return createDefaultSave(this.levelCount);
       const parsed = JSON.parse(raw);
+      const levels = {};
+      for (let id = 1; id <= this.levelCount; id++) {
+        levels[id] = { ...DEFAULT_LEVEL_RECORD, ...(parsed.levels?.[id] || {}) };
+      }
+      if (parsed.levels) {
+        for (const key of Object.keys(parsed.levels)) {
+          if (!levels[key]) {
+            levels[key] = { ...DEFAULT_LEVEL_RECORD, ...parsed.levels[key] };
+          }
+        }
+      }
       return {
-        unlockedLevel: Math.max(1, Math.min(4, parsed.unlockedLevel || 1)),
-        levels: {
-          1: { ...DEFAULT_SAVE.levels[1], ...(parsed.levels?.[1] || {}) },
-          2: { ...DEFAULT_SAVE.levels[2], ...(parsed.levels?.[2] || {}) },
-          3: { ...DEFAULT_SAVE.levels[3], ...(parsed.levels?.[3] || {}) },
-          4: { ...DEFAULT_SAVE.levels[4], ...(parsed.levels?.[4] || {}) }
-        },
+        unlockedLevel: Math.max(1, Math.min(this.levelCount, parsed.unlockedLevel || 1)),
+        levels,
         settings: {
-          ...DEFAULT_SAVE.settings,
+          ...DEFAULT_SETTINGS,
           ...(parsed.settings || {})
         }
       };
     } catch {
-      return structuredClone(DEFAULT_SAVE);
+      return createDefaultSave(this.levelCount);
     }
   }
 
@@ -66,7 +85,7 @@ export class StorageManager {
   }
 
   getLevelRecord(levelId) {
-    return this.data.levels[levelId] || DEFAULT_SAVE.levels[1];
+    return this.data.levels[levelId] || { ...DEFAULT_LEVEL_RECORD };
   }
 
   recordLevelCompletion(levelId, score, time, rating) {
@@ -86,14 +105,14 @@ export class StorageManager {
       rating: bestRating
     };
 
-    if (levelId >= this.data.unlockedLevel && levelId < 4) {
+    if (levelId >= this.data.unlockedLevel && levelId < this.levelCount) {
       this.data.unlockedLevel = levelId + 1;
     }
     this.save();
   }
 
   reset() {
-    this.data = structuredClone(DEFAULT_SAVE);
+    this.data = createDefaultSave(this.levelCount);
     this.save();
   }
 }

@@ -5,7 +5,7 @@ import { ParticleSystem } from '../engine/ParticleSystem.js';
 import { LightingSystem } from '../engine/LightingSystem.js';
 import { Player } from './Player.js';
 import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity } from './Physics.js';
-import { createLevel, LEVEL_META } from './LevelData.js';
+import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } from './LevelData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 
 export class GameEngine {
@@ -262,7 +262,7 @@ export class GameEngine {
 
     // Victory buttons
     onClick('btn-next-level', () => {
-      if (this.currentLevelId < 4) {
+      if (this.currentLevelId < getLevelCount()) {
         this.startStoryForLevel(this.currentLevelId + 1);
       }
     });
@@ -553,7 +553,7 @@ export class GameEngine {
     this.campaignStats.switches += this.switchSuccesses;
     this.campaignStats.attempts += this.switchAttempts;
 
-    if (this.currentLevelId === 4) {
+    if (isFinalLevel(this.currentLevelId)) {
       // Show Final Ending
       const totalAcc =
         this.campaignStats.attempts > 0
