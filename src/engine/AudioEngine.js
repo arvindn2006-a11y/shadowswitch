@@ -31,6 +31,18 @@ export class AudioEngine {
     this.unlocked = true;
   }
 
+  suspend() {
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
   updateSettings(settings) {
     this.settings = { ...this.settings, ...settings };
     this.applyVolumes();
@@ -131,9 +143,24 @@ export class AudioEngine {
     this.playTone({ freq: 180, endFreq: 110, type: 'sawtooth', duration: 0.15, gain: 0.14 });
   }
 
-  playCrystal() {
-    this.playTone({ freq: 587.33, endFreq: 880, type: 'sine', duration: 0.18, gain: 0.2 });
-    this.playTone({ freq: 880, endFreq: 1174.66, type: 'triangle', duration: 0.22, gain: 0.16, delay: 0.06 });
+  playCrystal(streak = 0) {
+    const mult = Math.pow(2, Math.min(8, streak) * 1.5 / 12);
+    this.playTone({ freq: 587.33 * mult, endFreq: 880 * mult, type: 'sine', duration: 0.18, gain: 0.2 });
+    this.playTone({ freq: 880 * mult, endFreq: 1174.66 * mult, type: 'triangle', duration: 0.22, gain: 0.16, delay: 0.06 });
+  }
+
+  playCheckpoint() {
+    [440, 554.37, 659.25].forEach((f, i) => {
+      this.playTone({ freq: f, type: 'sine', duration: 0.28, gain: 0.14, delay: i * 0.07 });
+    });
+  }
+
+  playPlateRelease() {
+    this.playTone({ freq: 180, endFreq: 115, type: 'triangle', duration: 0.14, gain: 0.09 });
+  }
+
+  playUiClick() {
+    this.playTone({ freq: 520, endFreq: 680, type: 'sine', duration: 0.06, gain: 0.08 });
   }
 
   playEnergyRecharge() {
@@ -169,7 +196,7 @@ export class AudioEngine {
     });
   }
 
-  // ---- Ambient Procedural Music ----
+  // ---- Ambient Procedural Music (Web Audio Lookahead Scheduler) ----
   startMusic(theme = 'menu') {
     if (this.currentTheme === theme && this.musicTimer) return;
     this.stopMusic();
@@ -185,34 +212,47 @@ export class AudioEngine {
 
     const pool = scales[theme] || scales.menu;
     let step = 0;
+    let nextNoteTime = this.ctx ? this.ctx.currentTime + 0.05 : 0;
+    const stepDur = 1.4;
 
-    const tick = () => {
-      if (this.unlocked && !this.settings.muted) {
-        const note = pool[(step * 3 + Math.floor(Math.random() * 2)) % pool.length];
+    const schedule = () => {
+      if (!this.unlocked || !this.ctx || this.settings.muted || this.ctx.state !== 'running') {
+        if (this.ctx) nextNoteTime = this.ctx.currentTime + 0.05;
+        return;
+      }
+      if (nextNoteTime < this.ctx.currentTime - 0.5) {
+        nextNoteTime = this.ctx.currentTime + 0.05;
+      }
+      while (nextNoteTime < this.ctx.currentTime + 0.35) {
+        const delay = Math.max(0, nextNoteTime - this.ctx.currentTime);
+        const note = pool[(step * 3 + (step % 2)) % pool.length];
         this.playTone({
           freq: note,
           type: 'sine',
-          duration: 1.6,
+          duration: 1.55,
           gain: 0.16,
           attack: 0.25,
-          target: 'music'
+          target: 'music',
+          delay
         });
         if (step % 2 === 0) {
           this.playTone({
             freq: note * 0.5,
             type: 'triangle',
-            duration: 2.2,
+            duration: 2.1,
             gain: 0.12,
             attack: 0.35,
-            target: 'music'
+            target: 'music',
+            delay
           });
         }
+        nextNoteTime += stepDur;
+        step++;
       }
-      step++;
     };
 
-    tick();
-    this.musicTimer = setInterval(tick, 1450);
+    schedule();
+    this.musicTimer = setInterval(schedule, 150);
   }
 
   stopMusic() {
