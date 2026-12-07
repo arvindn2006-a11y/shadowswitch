@@ -347,18 +347,25 @@ export class Enemy {
     this.maxX = cfg.maxX ?? cfg.x + 70;
     this.speed = cfg.speed ?? 95;
     this.dir = 1;
+    this.pauseTimer = 0;
     this.anim = Math.random() * Math.PI * 2;
   }
 
   update(dt) {
     this.anim += dt * 5;
+    if (this.pauseTimer > 0) {
+      this.pauseTimer = Math.max(0, this.pauseTimer - dt);
+      return;
+    }
     this.x += this.dir * this.speed * dt;
     if (this.x <= this.minX) {
       this.x = this.minX;
       this.dir = 1;
+      this.pauseTimer = 0.22;
     } else if (this.x + this.w >= this.maxX) {
       this.x = this.maxX - this.w;
       this.dir = -1;
+      this.pauseTimer = 0.22;
     }
   }
 }
