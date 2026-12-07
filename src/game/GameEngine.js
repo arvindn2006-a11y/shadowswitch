@@ -27,7 +27,7 @@ export class GameEngine {
     this.player = null;
     this.selectedShadow = null;
 
-    this.camera = { x: 0, y: 0 };
+    this.camera = { x: 0, y: 0, zoom: 1, lookAheadX: 0, snapBoostTimer: 0 };
     this.viewW = window.innerWidth;
     this.viewH = window.innerHeight;
     this.worldTime = 0;
@@ -76,11 +76,12 @@ export class GameEngine {
 
     this.input.onCanvasClick = (sx, sy) => {
       if (this.state !== 'PLAYING' || !this.level) return;
-      const wx = sx + this.camera.x;
-      const wy = sy + this.camera.y;
+      const zoom = this.camera.zoom || 1;
+      const wx = sx / zoom + this.camera.x;
+      const wy = sy / zoom + this.camera.y;
       // Find clicked shadow target
       let clicked = null;
-      let bestDist = 52;
+      let bestDist = 52 / Math.min(1, zoom);
       for (const s of this.level.shadows) {
         if (!s.visible) continue;
         const sc = s.getCenter();
@@ -97,10 +98,15 @@ export class GameEngine {
     };
   }
 
+  computeCameraZoom() {
+    return Math.max(0.48, Math.min(1.25, Math.min(this.viewW / 720, this.viewH / 540)));
+  }
+
   handleResize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.viewW = window.innerWidth;
     this.viewH = window.innerHeight;
+    this.camera.zoom = this.computeCameraZoom();
     this.canvas.width = Math.floor(this.viewW * dpr);
     this.canvas.height = Math.floor(this.viewH * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -335,6 +341,20 @@ export class GameEngine {
     this.selectedShadow = this.level.shadows[0] || null;
     this.particles.clear();
 
+    this.camera.zoom = this.computeCameraZoom();
+    this.camera.lookAheadX = 0;
+    this.camera.snapBoostTimer = 0;
+    const worldViewW = this.viewW / this.camera.zoom;
+    const worldViewH = this.viewH / this.camera.zoom;
+    this.camera.x =
+      worldViewW >= this.level.width
+        ? (this.level.width - worldViewW) * 0.5
+        : Math.max(0, Math.min(this.level.width - worldViewW, this.player.x - worldViewW * 0.35));
+    this.camera.y =
+      worldViewH >= this.level.height
+        ? (this.level.height - worldViewH) * 0.5
+        : Math.max(0, Math.min(this.level.height - worldViewH, this.player.y - worldViewH * 0.55));
+
     this.energy = this.level.maxEnergy;
     this.cooldown = 0;
     this.score = 0;
@@ -491,6 +511,7 @@ export class GameEngine {
 
     this.energy = Math.max(0, this.energy - this.level.switchCost);
     this.cooldown = this.level.switchCooldown;
+    this.camera.snapBoostTimer = 0.35;
     this.switchSuccesses++;
     this.score += 50;
 
@@ -505,8 +526,9 @@ export class GameEngine {
     let bestScore = Infinity;
 
     // If mouse pointer is active, prefer shadow near pointer
-    const wx = this.input.pointer.x + this.camera.x;
-    const wy = this.input.pointer.y + this.camera.y;
+    const zoom = this.camera.zoom || 1;
+    const wx = this.input.pointer.x / zoom + this.camera.x;
+    const wy = this.input.pointer.y / zoom + this.camera.y;
 
     for (const s of this.level.shadows) {
       if (!s.visible) continue;
@@ -775,17 +797,32 @@ export class GameEngine {
       return;
     }
 
-    // Camera smooth follow
-    const targetCamX = Math.max(
-      0,
-      Math.min(this.level.width - this.viewW, this.player.x + this.player.w / 2 - this.viewW * 0.42)
-    );
-    const targetCamY = Math.max(
-      0,
-      Math.min(this.level.height - this.viewH, this.player.y + this.player.h / 2 - this.viewH * 0.55)
-    );
-    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * 7);
-    this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * 7);
+    // Camera smooth follow with look-ahead & switch snap
+    const zoom = this.camera.zoom || 1;
+    const worldViewW = this.viewW / zoom;
+    const worldViewH = this.viewH / zoom;
+
+    const targetLookAhead = this.player.facing * 65;
+    this.camera.lookAheadX += (targetLookAhead - this.camera.lookAheadX) * Math.min(1, dt * 3.5);
+    if (this.camera.snapBoostTimer > 0) {
+      this.camera.snapBoostTimer = Math.max(0, this.camera.snapBoostTimer - dt);
+    }
+
+    const focusX = this.player.x + this.player.w / 2 + this.camera.lookAheadX;
+    const focusY = this.player.y + this.player.h / 2;
+
+    const targetCamX =
+      worldViewW >= this.level.width
+        ? (this.level.width - worldViewW) * 0.5
+        : Math.max(0, Math.min(this.level.width - worldViewW, focusX - worldViewW * 0.45));
+    const targetCamY =
+      worldViewH >= this.level.height
+        ? (this.level.height - worldViewH) * 0.5
+        : Math.max(0, Math.min(this.level.height - worldViewH, focusY - worldViewH * 0.55));
+
+    const camSpeed = this.camera.snapBoostTimer > 0 ? 15 : 7;
+    this.camera.x += (targetCamX - this.camera.x) * Math.min(1, dt * camSpeed);
+    this.camera.y += (targetCamY - this.camera.y) * Math.min(1, dt * camSpeed);
 
     // Ambient motes
     if (Math.random() < 0.25) {

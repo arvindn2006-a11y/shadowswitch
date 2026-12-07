@@ -5,11 +5,13 @@ export class Renderer {
 
   renderWorld(ctx, state, viewW, viewH, time) {
     const { level, camera, player, shadows, selectedShadow, particles, switchRange, energy, switchCost, cooldown } = state;
+    const zoom = camera.zoom ?? 1;
 
     ctx.clearRect(0, 0, viewW, viewH);
     this.drawBackground(ctx, level.theme, camera, viewW, viewH, time);
 
     ctx.save();
+    ctx.scale(zoom, zoom);
     ctx.translate(-camera.x, -camera.y);
 
     // Draw platforms
@@ -122,7 +124,7 @@ export class Renderer {
     ctx.restore();
 
     // Dynamic lighting & darkness pass
-    this.lighting.renderLighting(ctx, camera, level, player, shadows, viewW, viewH);
+    this.lighting.renderLighting(ctx, camera, level, player, shadows, viewW, viewH, zoom);
   }
 
   drawBackground(ctx, theme, camera, w, h, time) {

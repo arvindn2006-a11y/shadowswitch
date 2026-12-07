@@ -11,23 +11,27 @@ export class LightingSystem {
     }
   }
 
-  renderLighting(mainCtx, camera, level, player, shadows, viewW, viewH) {
+  renderLighting(mainCtx, camera, level, player, shadows, viewW, viewH, zoom = 1) {
     this.ensureSize(viewW, viewH);
     const lctx = this.lightCtx;
     const darkness = level.ambientDarkness ?? 0.56;
+    const vW = viewW / zoom;
+    const vH = viewH / zoom;
 
     lctx.clearRect(0, 0, viewW, viewH);
+    lctx.save();
     lctx.globalCompositeOperation = 'source-over';
     lctx.fillStyle = `rgba(4, 6, 16, ${darkness})`;
     lctx.fillRect(0, 0, viewW, viewH);
 
-    // Carve out light pools using destination-out
+    // Carve out light pools using destination-out in virtual world coordinates
+    lctx.scale(zoom, zoom);
     lctx.globalCompositeOperation = 'destination-out';
 
     const carveRadial = (wx, wy, radius, strength = 0.92) => {
       const sx = wx - camera.x;
       const sy = wy - camera.y;
-      if (sx + radius < 0 || sx - radius > viewW || sy + radius < 0 || sy - radius > viewH) return;
+      if (sx + radius < 0 || sx - radius > vW || sy + radius < 0 || sy - radius > vH) return;
       const grad = lctx.createRadialGradient(sx, sy, radius * 0.08, sx, sy, radius);
       grad.addColorStop(0, `rgba(0,0,0,${strength})`);
       grad.addColorStop(0.55, `rgba(0,0,0,${strength * 0.45})`);
@@ -81,11 +85,14 @@ export class LightingSystem {
       }
     }
 
+    lctx.restore();
+
     // Composite darkness onto main canvas
     mainCtx.save();
     mainCtx.drawImage(this.lightCanvas, 0, 0);
 
     // Additive volumetric spotlight beams
+    mainCtx.scale(zoom, zoom);
     mainCtx.globalCompositeOperation = 'screen';
     for (const light of level.lights) {
       if (!light.enabled || light.type === 'ambient') continue;
