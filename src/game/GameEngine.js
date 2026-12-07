@@ -4,7 +4,7 @@ import { InputManager } from '../engine/InputManager.js';
 import { ParticleSystem } from '../engine/ParticleSystem.js';
 import { LightingSystem } from '../engine/LightingSystem.js';
 import { Player } from './Player.js';
-import { aabbOverlap } from './Physics.js';
+import { aabbOverlap, resolveDoorOverlap } from './Physics.js';
 import { createLevel, LEVEL_META } from './LevelData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 
@@ -369,6 +369,21 @@ export class GameEngine {
     }
     this.player.health = this.player.maxHealth;
     this.player.respawn();
+    // Sync timed doors and ensure player never respawns inside a closed door
+    const triggerStates = {};
+    for (const plate of this.level.plates) {
+      triggerStates[plate.id] = plate.pressed;
+    }
+    for (const sw of this.level.switches) {
+      triggerStates[sw.id] = sw.active;
+    }
+    for (const door of this.level.doors) {
+      if (door.timedDuration > 0) {
+        door.openTimer = 0;
+      }
+      door.update(0, triggerStates, [this.player, ...this.level.shadows]);
+    }
+    resolveDoorOverlap(this.player, this.level);
     this.energy = Math.max(this.energy, Math.ceil(this.level.maxEnergy * 0.6));
     this.cooldown = 0;
     this.state = 'PLAYING';
@@ -618,8 +633,9 @@ export class GameEngine {
     for (const light of this.level.lights) {
       light.update(dt, triggerStates);
     }
+    const doorBlockers = [this.player, ...this.level.shadows];
     for (const door of this.level.doors) {
-      door.update(dt, triggerStates);
+      door.update(dt, triggerStates, doorBlockers);
     }
     this.level.exit.update(dt, triggerStates);
 

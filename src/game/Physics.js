@@ -14,11 +14,83 @@ export function getSolidRects(level) {
     solids.push(p);
   }
   for (const d of level.doors) {
-    if (!d.open) {
-      solids.push({ x: d.x, y: d.y, w: d.w, h: d.h, isDoor: true });
+    const rect = d.getCollisionRect
+      ? d.getCollisionRect()
+      : !d.open
+      ? { x: d.x, y: d.y, w: d.w, h: d.h, isDoor: true }
+      : null;
+    if (rect) {
+      solids.push(rect);
     }
   }
   return solids;
+}
+
+export function resolveDoorOverlap(entity, level) {
+  if (!level.doors || level.doors.length === 0) return false;
+  let adjusted = false;
+
+  for (let i = 0; i < level.doors.length; i++) {
+    const d = level.doors[i];
+    const dr = d.getCollisionRect
+      ? d.getCollisionRect()
+      : !d.open
+      ? { x: d.x, y: d.y, w: d.w, h: d.h, isDoor: true }
+      : null;
+    if (!dr || !aabbOverlap(entity, dr)) continue;
+
+    const leftX = dr.x - entity.w;
+    const rightX = dr.x + dr.w;
+
+    const isFreeAt = (testX, testY) => {
+      if (testX < 0 || testX + entity.w > level.width) return false;
+      const box = { x: testX + 1, y: testY + 1, w: entity.w - 2, h: entity.h - 2 };
+      for (let j = 0; j < level.platforms.length; j++) {
+        const p = level.platforms[j];
+        if (p.type === 'disappearing' && !p.active) continue;
+        if (aabbOverlap(box, p)) return false;
+      }
+      for (let j = 0; j < level.doors.length; j++) {
+        if (j === i) continue;
+        const od = level.doors[j];
+        const odr = od.getCollisionRect ? od.getCollisionRect() : null;
+        if (odr && aabbOverlap(box, odr)) return false;
+      }
+      return true;
+    };
+
+    const leftFree = isFreeAt(leftX, entity.y);
+    const rightFree = isFreeAt(rightX, entity.y);
+    const distLeft = Math.abs(entity.x - leftX);
+    const distRight = Math.abs(entity.x - rightX);
+
+    if (leftFree && rightFree) {
+      const targetX = distLeft <= distRight ? leftX : rightX;
+      if (targetX < entity.x && entity.vx > 0) entity.vx = 0;
+      if (targetX > entity.x && entity.vx < 0) entity.vx = 0;
+      entity.x = targetX;
+      adjusted = true;
+    } else if (leftFree) {
+      if (entity.vx > 0) entity.vx = 0;
+      entity.x = leftX;
+      adjusted = true;
+    } else if (rightFree) {
+      if (entity.vx < 0) entity.vx = 0;
+      entity.x = rightX;
+      adjusted = true;
+    } else {
+      // Wedged between door and wall: recover upward onto safe clearance
+      const upY = dr.y - entity.h;
+      if (upY >= 0 && isFreeAt(entity.x, upY)) {
+        entity.y = upY;
+        entity.vy = 0;
+        entity.grounded = true;
+        adjusted = true;
+      }
+    }
+  }
+
+  return adjusted;
 }
 
 export function resolveEntityPhysics(entity, level, dt, options = {}) {
@@ -120,6 +192,7 @@ export function resolveEntityPhysics(entity, level, dt, options = {}) {
     }
   }
 
+  resolveDoorOverlap(entity, level);
   entity.justLanded = !wasGrounded && entity.grounded;
 }
 

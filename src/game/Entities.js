@@ -135,7 +135,19 @@ export class MechanicalDoor {
     this.openTimer = 0;
   }
 
-  update(dt, triggerStates) {
+  getCollisionRect() {
+    if (this.openProgress >= 0.92) return null;
+    const currentH = Math.max(8, this.h - this.openProgress * (this.h - 8));
+    return { x: this.x, y: this.y, w: this.w, h: currentH, isDoor: true, door: this };
+  }
+
+  reset() {
+    this.open = false;
+    this.openProgress = 0;
+    this.openTimer = 0;
+  }
+
+  update(dt, triggerStates, blockers = []) {
     let shouldOpen = false;
     if (this.triggerIds.length > 0) {
       shouldOpen = this.requireAll
@@ -150,6 +162,19 @@ export class MechanicalDoor {
         this.openTimer = Math.max(0, this.openTimer - dt);
       }
       shouldOpen = this.openTimer > 0;
+    }
+
+    // Prevent closing directly onto or trapping a player/shadow inside the doorway
+    if (!shouldOpen && this.openProgress >= 0.45 && blockers.length > 0) {
+      const doorway = { x: this.x - 2, y: this.y, w: this.w + 4, h: this.h };
+      for (let i = 0; i < blockers.length; i++) {
+        const b = blockers[i];
+        if (!b || b.visible === false) continue;
+        if (aabbOverlap(b, doorway)) {
+          shouldOpen = true;
+          break;
+        }
+      }
     }
 
     const wasOpen = this.open;
