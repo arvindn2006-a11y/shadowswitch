@@ -338,3 +338,4 @@
 - Pass 406: Verified and documented crystal streak pitch escalation (#336/839)
 - Pass 407: Verified and documented mobile haptic feedback integration (#337/839)
 - Pass 408: Verified and documented exit portal swirl-in pull transition (#338/839)
+- Pass 409: Verified and documented crumbling platform collapse cycle (#339/839)
