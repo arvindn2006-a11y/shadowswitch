@@ -436,3 +436,4 @@
 - Pass 504: Verified and documented mobile safe-area inset layout (#434/839)
 - Pass 505: Verified and documented compact mobile HUD responsiveness (#435/839)
 - Pass 506: Verified and documented shadow target cycle button UX (#436/839)
+- Pass 507: Verified and documented upward ledge corner-correction tolerance (#437/839)
