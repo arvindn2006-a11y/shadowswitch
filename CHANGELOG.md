@@ -133,3 +133,4 @@
 - Pass 201: Verified and documented energy soft-lock passive regeneration (#131/839)
 - Pass 202: Verified and documented responsive virtual viewport scaling (#132/839)
 - Pass 203: Verified and documented camera look-ahead and switch snap (#133/839)
+- Pass 204: Verified and documented mobile safe-area inset layout (#134/839)
