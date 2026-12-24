@@ -472,3 +472,4 @@
 - Pass 540: Verified and documented Shadow Split duplicate anchor (#470/839)
 - Pass 541: Verified and documented Shadow Rift paired spatial portals (#471/839)
 - Pass 542: Verified and documented double-jump and wall-slide physics (#472/839)
+- Pass 543: Verified and documented 5 Major Boss multi-phase combat (#473/839)
