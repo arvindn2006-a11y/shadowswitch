@@ -47,3 +47,4 @@
 - Pass 115: Verified and documented World Completion Reward tracking (#45/839)
 - Pass 116: Verified and documented legacy v1 save-data migration (#46/839)
 - Pass 117: Verified and documented ZERO MERCY CREATION eclipse emblem (#47/839)
+- Pass 118: Verified and documented Shadow Echo movement replay buffer (#48/839)
