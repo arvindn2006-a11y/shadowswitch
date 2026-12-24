@@ -417,3 +417,4 @@
 - Pass 485: Verified and documented 5-Act narrative and 3 Endings (#415/839)
 - Pass 486: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#416/839)
 - Pass 487: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#417/839)
+- Pass 488: Verified and documented Boss Intro Overlay and Results Dashboard (#418/839)
