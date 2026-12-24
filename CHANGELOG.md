@@ -225,3 +225,4 @@
 - Pass 293: Verified and documented 150-level deterministic trial builder (#223/839)
 - Pass 294: Verified and documented pulsing and switchable laser hazards (#224/839)
 - Pass 295: Verified and documented World Completion Reward tracking (#225/839)
+- Pass 296: Verified and documented legacy v1 save-data migration (#226/839)
