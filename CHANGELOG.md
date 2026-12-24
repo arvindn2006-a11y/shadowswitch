@@ -351,3 +351,4 @@
 - Pass 419: Verified and documented Shadow Possession enemy pacification (#349/839)
 - Pass 420: Verified and documented Shadow Split duplicate anchor (#350/839)
 - Pass 421: Verified and documented Shadow Rift paired spatial portals (#351/839)
+- Pass 422: Verified and documented double-jump and wall-slide physics (#352/839)
