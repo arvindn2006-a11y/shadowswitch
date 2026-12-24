@@ -275,3 +275,4 @@
 - Pass 343: Verified and documented sentinel patrol turnaround telegraph (#273/839)
 - Pass 344: Verified and documented Web Audio lookahead music scheduler (#274/839)
 - Pass 345: Verified and documented tab visibility auto-pause and mute (#275/839)
+- Pass 346: Verified and documented crystal streak pitch escalation (#276/839)
