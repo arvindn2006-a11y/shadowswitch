@@ -312,3 +312,4 @@
 - Pass 380: Verified and documented checkpoint state restoration sync (#310/839)
 - Pass 381: Verified and documented energy soft-lock passive regeneration (#311/839)
 - Pass 382: Verified and documented responsive virtual viewport scaling (#312/839)
+- Pass 383: Verified and documented camera look-ahead and switch snap (#313/839)
