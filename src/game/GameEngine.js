@@ -797,12 +797,21 @@ export class GameEngine {
 
     // Spawn Major Boss or Mini-Boss on world finale levels (10, 20, ..., 150)
     const bossCfg = getBossConfigForLevel(levelId);
+    const introBanner = document.getElementById('boss-intro-banner');
     if (bossCfg && this.level.platforms.length > 1) {
       const arenaPlat = this.level.platforms[this.level.platforms.length - 1];
       this.boss = new BossEntity(bossCfg, arenaPlat);
-      this.showToast(`${bossCfg.isMajor ? 'MAJOR BOSS' : 'GUARDIAN'}: ${bossCfg.name}`, 2.6);
+      if (introBanner) {
+        document.getElementById('boss-intro-tier').textContent = bossCfg.isMajor ? '◈ MAJOR BOSS ◈' : '◈ WORLD GUARDIAN ◈';
+        document.getElementById('boss-intro-name').textContent = bossCfg.name.toUpperCase();
+        document.getElementById('boss-intro-title').textContent = bossCfg.title;
+        introBanner.classList.remove('hidden');
+        clearTimeout(this.bossIntroTimer);
+        this.bossIntroTimer = setTimeout(() => introBanner.classList.add('hidden'), 2200);
+      }
     } else {
       this.boss = null;
+      introBanner?.classList.add('hidden');
     }
     this.shakeTrauma = 0;
     this.hitStopTimer = 0;
