@@ -383,3 +383,4 @@
 - Pass 451: Verified and documented switch trajectory arc preview (#381/839)
 - Pass 452: Verified and documented destination ghost silhouette render (#382/839)
 - Pass 453: Verified and documented invalid target world-space badge (#383/839)
+- Pass 454: Verified and documented mid-air swap momentum preservation (#384/839)
