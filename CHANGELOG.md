@@ -200,3 +200,4 @@
 - Pass 268: Verified and documented adaptive keyboard and touch hints (#198/839)
 - Pass 269: Verified and documented fullscreen toggle graceful fallback (#199/839)
 - Pass 270: Verified and documented mirror shadow symmetry movement (#200/839)
+- Pass 271: Verified and documented switch trajectory arc preview (#201/839)
