@@ -382,3 +382,4 @@
 - Pass 450: Verified and documented mirror shadow symmetry movement (#380/839)
 - Pass 451: Verified and documented switch trajectory arc preview (#381/839)
 - Pass 452: Verified and documented destination ghost silhouette render (#382/839)
+- Pass 453: Verified and documented invalid target world-space badge (#383/839)
