@@ -196,8 +196,25 @@ export class Player {
       this.vy = 190;
     }
 
+    // Check GravityZone overlap for low/inverted gravity physics
+    let gravScale = 1;
+    if (level.gravityZones) {
+      for (let i = 0; i < level.gravityZones.length; i++) {
+        const gz = level.gravityZones[i];
+        if (
+          this.x < gz.x + gz.w &&
+          this.x + this.w > gz.x &&
+          this.y < gz.y + gz.h &&
+          this.y + this.h > gz.y
+        ) {
+          gravScale = gz.gravityScale;
+          break;
+        }
+      }
+    }
+
     this.onWall = 0;
-    resolveEntityPhysics(this, level, dt, { carryDx });
+    resolveEntityPhysics(this, level, dt, { carryDx, gravity: 1550 * gravScale });
 
     if (this.grounded && this.standingPlatform && this.standingPlatform.type === 'crumbling') {
       this.standingPlatform.triggerCrumble?.();

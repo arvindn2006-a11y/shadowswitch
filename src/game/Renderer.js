@@ -36,6 +36,11 @@ export class Renderer {
         this.drawPushBlock(ctx, blk);
       }
     }
+    if (level.gravityZones) {
+      for (const gz of level.gravityZones) {
+        this.drawGravityZone(ctx, gz, time);
+      }
+    }
 
     // Draw pressure plates
     for (const plate of level.plates) {
@@ -407,6 +412,17 @@ export class Renderer {
     ctx.strokeRect(blk.x + 0.5, blk.y + 0.5, blk.w - 1, blk.h - 1);
     ctx.fillStyle = '#e5132b';
     ctx.fillRect(blk.x + blk.w * 0.35, blk.y + blk.h * 0.35, blk.w * 0.3, blk.h * 0.3);
+    ctx.restore();
+  }
+
+  drawGravityZone(ctx, gz, time) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(155, 196, 226, 0.08)';
+    ctx.fillRect(gz.x, gz.y, gz.w, gz.h);
+    ctx.strokeStyle = 'rgba(155, 196, 226, 0.35)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineDashOffset = time * 30;
+    ctx.strokeRect(gz.x + 0.5, gz.y + 0.5, gz.w - 1, gz.h - 1);
     ctx.restore();
   }
 

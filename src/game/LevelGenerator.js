@@ -11,7 +11,8 @@ import {
   Checkpoint,
   ExitPortal,
   PhaseBarrier,
-  PushBlock
+  PushBlock,
+  GravityZone
 } from './Entities.js';
 import { ShadowTarget } from './ShadowEntity.js';
 import { getWorldForLevel, LEVELS_PER_WORLD } from './WorldData.js';
@@ -79,6 +80,7 @@ export function buildGeneratedLevel(levelId, meta) {
   const checkpoints = [];
   const barriers = [];
   const blocks = [];
+  const gravityZones = [];
   const hints = [];
 
   const switchRange = 500 + Math.min(60, world.id * 4);
@@ -306,6 +308,18 @@ export function buildGeneratedLevel(levelId, meta) {
       );
     }
 
+    if (s === 2 && world.id >= 13 && nextPlat.w >= 260) {
+      gravityZones.push(
+        new GravityZone({
+          x: nextPlat.x + 120,
+          y: nextPlat.y - 160,
+          w: 110,
+          h: 160,
+          gravityScale: -0.45
+        })
+      );
+    }
+
     // Add checkpoint midway through longer levels
     if (s === 2 && !useBarriers) {
       checkpoints.push(new Checkpoint({ x: nextPlat.x + 32, y: nextPlat.y - 42 }));
@@ -413,6 +427,7 @@ export function buildGeneratedLevel(levelId, meta) {
     checkpoints,
     barriers,
     blocks,
+    gravityZones,
     exit,
     hints
   };

@@ -542,6 +542,16 @@ export class PushBlock {
   }
 }
 
+export class GravityZone {
+  constructor(cfg) {
+    this.x = cfg.x;
+    this.y = cfg.y;
+    this.w = cfg.w ?? 120;
+    this.h = cfg.h ?? 180;
+    this.gravityScale = cfg.gravityScale ?? -0.55;
+  }
+}
+
 export class ExitPortal {
   constructor(cfg) {
     this.x = cfg.x;
