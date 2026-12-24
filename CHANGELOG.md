@@ -105,3 +105,4 @@
 - Pass 173: Verified and documented 150-level deterministic trial builder (#103/839)
 - Pass 174: Verified and documented pulsing and switchable laser hazards (#104/839)
 - Pass 175: Verified and documented World Completion Reward tracking (#105/839)
+- Pass 176: Verified and documented legacy v1 save-data migration (#106/839)
