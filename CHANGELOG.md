@@ -39,3 +39,4 @@
 - Pass 107: Verified and documented mobile haptic feedback integration (#37/839)
 - Pass 108: Verified and documented exit portal swirl-in pull transition (#38/839)
 - Pass 109: Verified and documented crumbling platform collapse cycle (#39/839)
+- Pass 110: Verified and documented phase barrier role-based collision (#40/839)
