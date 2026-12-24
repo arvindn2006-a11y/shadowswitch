@@ -255,3 +255,4 @@
 - Pass 323: Verified and documented camera look-ahead and switch snap (#253/839)
 - Pass 324: Verified and documented mobile safe-area inset layout (#254/839)
 - Pass 325: Verified and documented compact mobile HUD responsiveness (#255/839)
+- Pass 326: Verified and documented shadow target cycle button UX (#256/839)
