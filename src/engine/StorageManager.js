@@ -1,4 +1,5 @@
 import { LEVEL_META } from '../game/LevelData.js';
+import { LEVELS_PER_WORLD } from '../game/WorldData.js';
 
 const STORAGE_KEY = 'shadow_switch_save_v1';
 
@@ -42,13 +43,10 @@ const DEFAULT_SETTINGS = {
 };
 
 function createDefaultSave(levelCount) {
-  const levels = {};
-  for (let id = 1; id <= levelCount; id++) {
-    levels[id] = { ...DEFAULT_LEVEL_RECORD };
-  }
   return {
     unlockedLevel: 1,
-    levels,
+    levels: {},
+    worldRewards: {},
     achievements: {},
     settings: { ...DEFAULT_SETTINGS, keybindings: { ...DEFAULT_KEYBINDINGS } }
   };
@@ -66,13 +64,11 @@ export class StorageManager {
       if (!raw) return createDefaultSave(this.levelCount);
       const parsed = JSON.parse(raw);
       const levels = {};
-      for (let id = 1; id <= this.levelCount; id++) {
-        levels[id] = { ...DEFAULT_LEVEL_RECORD, ...(parsed.levels?.[id] || {}) };
-      }
       if (parsed.levels) {
         for (const key of Object.keys(parsed.levels)) {
-          if (!levels[key]) {
-            levels[key] = { ...DEFAULT_LEVEL_RECORD, ...parsed.levels[key] };
+          const rec = parsed.levels[key];
+          if (rec && (rec.completed || rec.bestScore > 0)) {
+            levels[key] = { ...DEFAULT_LEVEL_RECORD, ...rec };
           }
         }
       }
@@ -86,9 +82,26 @@ export class StorageManager {
         }
       }
 
+      const worldRewards = { ...(parsed.worldRewards || {}) };
+      const totalWorlds = Math.ceil(this.levelCount / LEVELS_PER_WORLD);
+      for (let w = 1; w <= totalWorlds; w++) {
+        const endId = Math.min(this.levelCount, w * LEVELS_PER_WORLD);
+        let allDone = true;
+        for (let id = (w - 1) * LEVELS_PER_WORLD + 1; id <= endId; id++) {
+          if (!levels[id]?.completed) {
+            allDone = false;
+            break;
+          }
+        }
+        if (allDone && !worldRewards[w]) {
+          worldRewards[w] = Date.now();
+        }
+      }
+
       return {
         unlockedLevel: Math.max(1, Math.min(this.levelCount, sequentialUnlocked)),
         levels,
+        worldRewards,
         achievements: { ...(parsed.achievements || {}) },
         settings: {
           ...DEFAULT_SETTINGS,
@@ -125,12 +138,42 @@ export class StorageManager {
     return levelId >= 1 && levelId <= this.levelCount && levelId <= this.data.unlockedLevel;
   }
 
+  isWorldUnlocked(worldId) {
+    if (worldId <= 1) return true;
+    const firstLevelInWorld = (worldId - 1) * LEVELS_PER_WORLD + 1;
+    return firstLevelInWorld <= this.data.unlockedLevel;
+  }
+
+  getWorldProgress(worldId) {
+    const startId = (worldId - 1) * LEVELS_PER_WORLD + 1;
+    const endId = Math.min(this.levelCount, worldId * LEVELS_PER_WORLD);
+    const total = Math.max(1, endId - startId + 1);
+    let completed = 0;
+    for (let id = startId; id <= endId; id++) {
+      if (this.data.levels[id]?.completed) completed++;
+    }
+    return {
+      worldId,
+      startId,
+      endId,
+      completed,
+      total,
+      percent: Math.round((completed / total) * 100),
+      unlocked: this.isWorldUnlocked(worldId),
+      rewardUnlocked: !!(this.data.worldRewards?.[worldId] || completed === total)
+    };
+  }
+
   getCompletedCount() {
     let count = 0;
     for (let id = 1; id <= this.levelCount; id++) {
       if (this.data.levels[id]?.completed) count++;
     }
     return count;
+  }
+
+  getOverallProgressPercent() {
+    return Math.round((this.getCompletedCount() / this.levelCount) * 100);
   }
 
   getLevelRecord(levelId) {
@@ -162,7 +205,19 @@ export class StorageManager {
     if (levelId >= this.data.unlockedLevel && levelId < this.levelCount) {
       this.data.unlockedLevel = levelId + 1;
     }
+
+    const worldId = Math.ceil(levelId / LEVELS_PER_WORLD);
+    const wp = this.getWorldProgress(worldId);
+    let worldJustCompleted = false;
+    if (wp.completed === wp.total) {
+      if (!this.data.worldRewards) this.data.worldRewards = {};
+      if (!this.data.worldRewards[worldId]) {
+        this.data.worldRewards[worldId] = Date.now();
+        worldJustCompleted = true;
+      }
+    }
     this.save();
+    return { worldId, worldJustCompleted };
   }
 
   unlockAchievement(id) {
