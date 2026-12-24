@@ -16,3 +16,4 @@
 - Pass 84: Verified and documented mobile safe-area inset layout (#14/839)
 - Pass 85: Verified and documented compact mobile HUD responsiveness (#15/839)
 - Pass 86: Verified and documented shadow target cycle button UX (#16/839)
+- Pass 87: Verified and documented upward ledge corner-correction tolerance (#17/839)
