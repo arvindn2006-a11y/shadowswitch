@@ -190,3 +190,4 @@
 - Pass 258: Verified and documented dynamic level registry abstraction (#188/839)
 - Pass 259: Verified and documented campaign per-level run aggregation (#189/839)
 - Pass 260: Verified and documented checkpoint state restoration sync (#190/839)
+- Pass 261: Verified and documented energy soft-lock passive regeneration (#191/839)
