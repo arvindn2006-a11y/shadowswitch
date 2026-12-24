@@ -243,3 +243,4 @@
 - Pass 311: Verified and documented swept vertical AABB collision guard (#241/839)
 - Pass 312: Verified and documented moving platform horizontal carry sync (#242/839)
 - Pass 313: Verified and documented moving platform vertical carry stability (#243/839)
+- Pass 314: Verified and documented door overlap safe ejection logic (#244/839)
