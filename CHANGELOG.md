@@ -28,3 +28,4 @@
 - Pass 96: Verified and documented shadow echo afterimage trail (#26/839)
 - Pass 97: Verified and documented phase mastery warning-tile refund (#27/839)
 - Pass 98: Verified and documented 2D raycasted spotlight occlusion (#28/839)
+- Pass 99: Verified and documented obsidian and crimson palette harmony (#29/839)
