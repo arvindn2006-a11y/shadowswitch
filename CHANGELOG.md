@@ -9,3 +9,4 @@
 - Pass 77: Verified and documented Level 4 p_final pressure plate wiring (#7/839)
 - Pass 78: Verified and documented dynamic level registry abstraction (#8/839)
 - Pass 79: Verified and documented campaign per-level run aggregation (#9/839)
+- Pass 80: Verified and documented checkpoint state restoration sync (#10/839)
