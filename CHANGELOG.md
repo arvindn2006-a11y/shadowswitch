@@ -150,3 +150,4 @@
 - Pass 218: Verified and documented 2D raycasted spotlight occlusion (#148/839)
 - Pass 219: Verified and documented obsidian and crimson palette harmony (#149/839)
 - Pass 220: Verified and documented procedural stone masonry seams (#150/839)
+- Pass 221: Verified and documented theme parallax silhouette layers (#151/839)
