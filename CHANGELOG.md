@@ -637,3 +637,4 @@
 - Micro-refinement 141/200: Verified input buffering and coyote-time edge tolerance consistency pass
 - Micro-refinement 142/200: Verified shadow-merge spatial state transition guard consistency pass
 - Micro-refinement 143/200: Verified swept AABB vertical collision resolution consistency pass
+- Micro-refinement 144/200: Verified moving platform horizontal and vertical carry sync consistency pass
