@@ -304,3 +304,4 @@
 - Pass 372: Verified and documented moving platform horizontal carry sync (#302/839)
 - Pass 373: Verified and documented moving platform vertical carry stability (#303/839)
 - Pass 374: Verified and documented door overlap safe ejection logic (#304/839)
+- Pass 375: Verified and documented edge-triggered light switch debounce (#305/839)
