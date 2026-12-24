@@ -347,3 +347,4 @@
 - Pass 415: Verified and documented World Completion Reward tracking (#345/839)
 - Pass 416: Verified and documented legacy v1 save-data migration (#346/839)
 - Pass 417: Verified and documented ZERO MERCY CREATION eclipse emblem (#347/839)
+- Pass 418: Verified and documented Shadow Echo movement replay buffer (#348/839)
