@@ -444,3 +444,4 @@
 - Pass 512: Verified and documented destination ghost silhouette render (#442/839)
 - Pass 513: Verified and documented invalid target world-space badge (#443/839)
 - Pass 514: Verified and documented mid-air swap momentum preservation (#444/839)
+- Pass 515: Verified and documented post-switch grace invulnerability (#445/839)
