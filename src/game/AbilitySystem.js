@@ -195,7 +195,8 @@ export class AbilitySystem {
       });
       engine.level.shadows.push(dup);
       this.activeSplitShadow = dup;
-      this.splitTimer = 6.5;
+      const hasHaste = (engine.storage?.getCooldownMultiplier?.() ?? 1) < 1;
+      this.splitTimer = hasHaste ? 9.0 : 6.5;
       engine.audio.playSplit?.();
       engine.particles.emitWave(p.x + p.w / 2, p.y + p.h / 2, '#9bc4e2', 70, 0.35);
       engine.spawnPopup(p.x + 14, p.y - 12, 'SHADOW SPLIT', '#9bc4e2');
@@ -220,7 +221,8 @@ export class AbilitySystem {
     }
 
     engine.energy = Math.max(0, engine.energy - actualCost);
-    this.cooldowns[abilityId] = def.cooldown;
+    const cdMult = engine.storage?.getCooldownMultiplier?.() ?? 1;
+    this.cooldowns[abilityId] = def.cooldown * cdMult;
     return true;
   }
 
@@ -249,6 +251,11 @@ export class AbilitySystem {
         ctx.beginPath();
         ctx.ellipse(pt.x, pt.y, 16, 24, time * 2, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       };
       drawPortal(this.activeRift.a, '#e5132b');
