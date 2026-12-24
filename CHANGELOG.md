@@ -68,3 +68,4 @@
 - Pass 136: Verified and documented anchor shadow abyss recovery (#66/839)
 - Pass 137: Verified and documented Level 4 p_final pressure plate wiring (#67/839)
 - Pass 138: Verified and documented dynamic level registry abstraction (#68/839)
+- Pass 139: Verified and documented campaign per-level run aggregation (#69/839)
