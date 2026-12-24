@@ -184,3 +184,4 @@
 - Pass 252: Verified and documented moving platform horizontal carry sync (#182/839)
 - Pass 253: Verified and documented moving platform vertical carry stability (#183/839)
 - Pass 254: Verified and documented door overlap safe ejection logic (#184/839)
+- Pass 255: Verified and documented edge-triggered light switch debounce (#185/839)
