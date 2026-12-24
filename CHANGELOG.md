@@ -216,3 +216,4 @@
 - Pass 284: Verified and documented Web Audio lookahead music scheduler (#214/839)
 - Pass 285: Verified and documented tab visibility auto-pause and mute (#215/839)
 - Pass 286: Verified and documented crystal streak pitch escalation (#216/839)
+- Pass 287: Verified and documented mobile haptic feedback integration (#217/839)
