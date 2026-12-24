@@ -47,6 +47,8 @@ export class GameEngine {
 
     this.toastTimer = 0;
     this.lastInvalidFeedbackTime = 0;
+    this.justUnlockedLevelId = null;
+    this.lockMsgTimer = null;
     this.popups = [];
     this.shakeTrauma = 0;
     this.hitStopTimer = 0;
@@ -55,6 +57,7 @@ export class GameEngine {
 
     this.setupCallbacks();
     this.bindUI();
+    this.updateLevelSummaryUI();
     this.handleResize();
     window.addEventListener('resize', () => this.handleResize());
     document.addEventListener('visibilitychange', () => {
@@ -67,6 +70,9 @@ export class GameEngine {
         this.audio.resume();
       }
     });
+    if (screenId === 'screen-menu') {
+      this.updateLevelSummaryUI();
+    }
     this.updateTouchVisibility();
     this.showScreen(null);
     window.addEventListener(
@@ -125,6 +131,9 @@ export class GameEngine {
     this.canvas.width = Math.floor(this.viewW * dpr);
     this.canvas.height = Math.floor(this.viewH * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (screenId === 'screen-menu') {
+      this.updateLevelSummaryUI();
+    }
     this.updateTouchVisibility();
   }
 
@@ -146,6 +155,9 @@ export class GameEngine {
     const hud = document.getElementById('hud');
     if (hud) {
       hud.classList.toggle('hidden', this.state !== 'PLAYING');
+    }
+    if (screenId === 'screen-menu') {
+      this.updateLevelSummaryUI();
     }
     this.updateTouchVisibility();
   }
@@ -241,7 +253,10 @@ export class GameEngine {
 
     touchCheck?.addEventListener('change', (e) => {
       this.storage.updateSettings({ forceTouch: e.target.checked });
-      this.updateTouchVisibility();
+      if (screenId === 'screen-menu') {
+      this.updateLevelSummaryUI();
+    }
+    this.updateTouchVisibility();
     });
 
     document.getElementById('setting-speedrun')?.addEventListener('change', (e) => {
@@ -273,7 +288,9 @@ export class GameEngine {
 
     onClick('btn-reset-progress', () => {
       this.storage.reset();
+      this.justUnlockedLevelId = null;
       this.syncSettingsUI();
+      this.updateLevelSummaryUI();
       this.showToast('Progress reset');
     });
 
@@ -377,19 +394,64 @@ export class GameEngine {
     });
   }
 
+  updateLevelSummaryUI() {
+    const total = getLevelCount();
+    const completed = this.storage.getCompletedCount();
+    const menuEl = document.getElementById('menu-level-count');
+    if (menuEl) {
+      menuEl.textContent = `LEVELS 1–${total}  •  ${completed}/${total} CLEARED`;
+    }
+    const badgeEl = document.getElementById('levels-total-badge');
+    if (badgeEl) {
+      badgeEl.textContent = `TOTAL LEVELS: ${total} (${completed}/${total} CLEARED)`;
+    }
+  }
+
+  showLockedLevelMessage(msg = 'Complete the previous level to unlock this level.') {
+    const el = document.getElementById('levels-lock-msg');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(this.lockMsgTimer);
+    this.lockMsgTimer = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 2600);
+  }
+
   renderLevelCards() {
+    this.updateLevelSummaryUI();
+    document.getElementById('levels-lock-msg')?.classList.add('hidden');
     const grid = document.getElementById('level-cards-grid');
     if (!grid) return;
     grid.innerHTML = '';
 
+    const currentFrontier = this.storage.data.unlockedLevel || 1;
+
     for (const meta of LEVEL_META) {
       const unlocked = this.storage.isLevelUnlocked(meta.id);
       const rec = this.storage.getLevelRecord(meta.id);
+      const isCurrent = unlocked && meta.id === currentFrontier && !rec.completed;
+      const isJustUnlocked = unlocked && meta.id === this.justUnlockedLevelId;
+
       const card = document.createElement('div');
-      card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
+      const classes = ['level-card', unlocked ? 'unlocked' : 'locked'];
+      if (rec.completed) classes.push('completed');
+      if (isCurrent) classes.push('current');
+      if (isJustUnlocked) classes.push('just-unlocked');
+      card.className = classes.join(' ');
+
+      const badgeHtml = !unlocked
+        ? '<span class="level-art-badge badge-locked">🔒 LOCKED</span>'
+        : rec.completed
+        ? '<span class="level-art-badge badge-done">✓ CLEARED</span>'
+        : isCurrent
+        ? '<span class="level-art-badge badge-current">▶ PLAYABLE</span>'
+        : '<span class="level-art-badge">UNLOCKED</span>';
+
       card.innerHTML = `
         <div class="level-art" style="background: ${meta.cardGradient}">
           <span>LEVEL ${meta.id}</span>
+          ${badgeHtml}
         </div>
         <div class="level-card-body">
           <div class="level-card-title">${meta.name}</div>
@@ -401,25 +463,44 @@ export class GameEngine {
             !unlocked
               ? '🔒 Locked'
               : rec.completed
-              ? `✓ ${rec.rating || 'A'} • ◈ ${rec.bestCrystals || 0}/${rec.totalCrystals || '?'}`
+              ? `✓ Completed (${rec.rating || 'A'}) • ◈ ${rec.bestCrystals || 0}/${rec.totalCrystals || '?'}`
+              : isCurrent
+              ? '▶ Current Trial'
               : 'Available'
           }</div>
-          <button class="btn btn-sm ${unlocked ? 'btn-primary' : 'btn-secondary'}" ${unlocked ? '' : 'disabled'}>
-            ${unlocked ? 'PLAY' : 'LOCKED'}
+          <button class="btn btn-sm ${unlocked ? 'btn-primary' : 'btn-secondary'}" ${unlocked ? '' : 'aria-disabled="true"'}>
+            ${!unlocked ? '🔒 LOCKED' : rec.completed ? 'REPLAY' : 'PLAY'}
           </button>
         </div>
       `;
+
       if (unlocked) {
         card.querySelector('button').addEventListener('click', () => {
           this.audio.unlock();
+          this.justUnlockedLevelId = null;
           this.startStoryForLevel(meta.id);
         });
+      } else {
+        const handleLockedClick = () => {
+          this.audio.unlock();
+          this.audio.playSwitchInvalid();
+          this.showLockedLevelMessage('Complete the previous level to unlock this level.');
+          card.classList.remove('shake');
+          void card.offsetWidth;
+          card.classList.add('shake');
+        };
+        card.addEventListener('click', handleLockedClick);
       }
       grid.appendChild(card);
     }
   }
 
   startStoryForLevel(levelId) {
+    if (!this.storage.isLevelUnlocked(levelId)) {
+      this.audio.playSwitchInvalid();
+      this.showLockedLevelMessage('Complete the previous level to unlock this level.');
+      return;
+    }
     this.currentLevelId = levelId;
     if (this.storage.getSettings().speedrunMode) {
       this.startLevel(levelId);
@@ -434,6 +515,11 @@ export class GameEngine {
   }
 
   startLevel(levelId) {
+    if (!this.storage.isLevelUnlocked(levelId)) {
+      this.audio.playSwitchInvalid();
+      this.showLockedLevelMessage('Complete the previous level to unlock this level.');
+      return;
+    }
     this.currentLevelId = levelId;
     this.level = createLevel(levelId);
     this.player = new Player(this.level.spawn.x, this.level.spawn.y);
@@ -740,6 +826,7 @@ export class GameEngine {
     else if (finalScore >= 950) rating = 'S';
     else if (finalScore >= 700) rating = 'A';
 
+    const prevUnlocked = this.storage.data.unlockedLevel;
     this.storage.recordLevelCompletion(
       this.currentLevelId,
       finalScore,
@@ -749,6 +836,10 @@ export class GameEngine {
       this.level.crystals.length,
       accuracy
     );
+    if (this.storage.data.unlockedLevel > prevUnlocked) {
+      this.justUnlockedLevelId = this.storage.data.unlockedLevel;
+    }
+    this.updateLevelSummaryUI();
 
     if (this.crystalsCollected >= this.level.crystals.length && this.level.crystals.length > 0) {
       if (this.storage.unlockAchievement('crystal_hunter')) {

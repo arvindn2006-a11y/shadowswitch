@@ -76,8 +76,18 @@ export class StorageManager {
           }
         }
       }
+      // Enforce sequential unlocking based on actual completed levels (prevents tampering)
+      let sequentialUnlocked = 1;
+      for (let id = 1; id < this.levelCount; id++) {
+        if (levels[id]?.completed) {
+          sequentialUnlocked = id + 1;
+        } else {
+          break;
+        }
+      }
+
       return {
-        unlockedLevel: Math.max(1, Math.min(this.levelCount, parsed.unlockedLevel || 1)),
+        unlockedLevel: Math.max(1, Math.min(this.levelCount, sequentialUnlocked)),
         levels,
         achievements: { ...(parsed.achievements || {}) },
         settings: {
@@ -112,7 +122,15 @@ export class StorageManager {
   }
 
   isLevelUnlocked(levelId) {
-    return levelId <= this.data.unlockedLevel;
+    return levelId >= 1 && levelId <= this.levelCount && levelId <= this.data.unlockedLevel;
+  }
+
+  getCompletedCount() {
+    let count = 0;
+    for (let id = 1; id <= this.levelCount; id++) {
+      if (this.data.levels[id]?.completed) count++;
+    }
+    return count;
   }
 
   getLevelRecord(levelId) {

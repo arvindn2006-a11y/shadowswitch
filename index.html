@@ -105,6 +105,7 @@
             <span class="logo-sigil">◈</span>
             <h1>SHADOW SWITCH</h1>
             <p class="tagline">Master the Ancient Art of Position Exchange</p>
+            <p id="menu-level-count" class="menu-level-count">TOTAL LEVELS: 6</p>
           </div>
           <nav class="menu-nav">
             <button id="btn-play" class="btn btn-primary btn-lg">PLAY</button>
@@ -120,9 +121,13 @@
       <div id="screen-levels" class="screen screen-modal">
         <div class="modal-card modal-wide">
           <div class="modal-header">
-            <h2>SELECT TRIAL</h2>
+            <div class="modal-title-group">
+              <h2>SELECT TRIAL</h2>
+              <span id="levels-total-badge" class="levels-total-badge">TOTAL LEVELS: 6</span>
+            </div>
             <button class="btn-close" data-back="menu">✕</button>
           </div>
+          <div id="levels-lock-msg" class="levels-lock-msg hidden" role="status"></div>
           <div id="level-cards-grid" class="level-cards-grid"></div>
           <div class="modal-footer">
             <button class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
@@ -311,9 +316,9 @@
       <div id="screen-ending" class="screen screen-modal">
         <div class="modal-card">
           <div class="ending-header">
-            <span class="ending-crown">◈ MASTER OF SHADOWS ◈</span>
+            <span class="ending-crown">◈ GAME COMPLETED — MASTER OF SHADOWS ◈</span>
             <h2>YOU ESCAPED THE SHADOW FORTRESS</h2>
-            <p class="ending-sub">Light and shadow now walk in harmony as one.</p>
+            <p class="ending-sub">All trials conquered. Light and shadow now walk in harmony as one.</p>
           </div>
           <div class="ending-stage">
             <canvas id="ending-canvas" width="420" height="140"></canvas>

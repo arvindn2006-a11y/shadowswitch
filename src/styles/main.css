@@ -394,7 +394,20 @@ html, body {
   font-size: 12px;
   color: var(--text-muted);
   margin-top: 6px;
-  margin-bottom: 24px;
+  margin-bottom: 10px;
+}
+
+.menu-level-count {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-cyan);
+  background: rgba(155, 196, 226, 0.08);
+  border: 1px solid rgba(155, 196, 226, 0.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 20px;
 }
 
 .menu-nav {
@@ -530,10 +543,41 @@ html, body {
   justify-content: flex-end;
 }
 
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.levels-total-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  background: rgba(155, 196, 226, 0.1);
+  border: 1px solid rgba(155, 196, 226, 0.28);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.levels-lock-msg {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(229, 19, 43, 0.14);
+  border: 1px solid rgba(255, 61, 90, 0.45);
+  color: #ffb3c1;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  animation: toastPop 0.22s ease-out;
+}
+
 /* Level Cards */
 .level-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 14px;
 }
 
@@ -544,7 +588,7 @@ html, body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .level-card.unlocked:hover {
@@ -552,9 +596,39 @@ html, body {
   border-color: var(--accent-cyan);
 }
 
+.level-card.current {
+  border-color: rgba(229, 19, 43, 0.85);
+  box-shadow: 0 0 22px rgba(229, 19, 43, 0.28);
+}
+
+.level-card.completed {
+  border-color: rgba(112, 248, 186, 0.42);
+}
+
+.level-card.just-unlocked {
+  animation: unlockPulse 0.9s ease-out;
+}
+
 .level-card.locked {
-  opacity: 0.55;
-  filter: grayscale(0.5);
+  opacity: 0.62;
+  filter: grayscale(0.45);
+  cursor: pointer;
+}
+
+.level-card.locked.shake {
+  animation: lockShake 0.32s ease;
+}
+
+@keyframes unlockPulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 rgba(155, 196, 226, 0); }
+  50% { transform: scale(1.03); box-shadow: 0 0 28px rgba(155, 196, 226, 0.65); }
+  100% { transform: scale(1); box-shadow: 0 0 22px rgba(229, 19, 43, 0.28); }
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
 }
 
 .level-art {
@@ -562,11 +636,36 @@ html, body {
   position: relative;
   display: flex;
   align-items: flex-end;
+  justify-content: space-between;
   padding: 10px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.08em;
+}
+
+.level-art-badge {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(5, 6, 10, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.level-art-badge.badge-current {
+  border-color: rgba(229, 19, 43, 0.7);
+  color: #ff9eb0;
+}
+
+.level-art-badge.badge-done {
+  border-color: rgba(112, 248, 186, 0.6);
+  color: #70f8ba;
+}
+
+.level-art-badge.badge-locked {
+  color: var(--text-muted);
 }
 
 .level-card-body {
