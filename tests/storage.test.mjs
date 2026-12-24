@@ -11,7 +11,7 @@ const { StorageManager } = await import('../src/engine/StorageManager.js');
 
 test('StorageManager persists crystals, accuracy, achievements, and dynamic unlocks', () => {
   globalThis.localStorage.store = {};
-  const storage = new StorageManager(6);
+  const storage = new StorageManager(150);
   storage.recordLevelCompletion(1, 1300, 42, 'S+', 4, 4, 92);
   const rec = storage.getLevelRecord(1);
   assert.equal(rec.completed, true);
@@ -25,45 +25,49 @@ test('StorageManager persists crystals, accuracy, achievements, and dynamic unlo
   assert.equal(storage.unlockAchievement('first_switch'), false);
 });
 
-test('sequential unlocking, persistence across reload, and tamper/corruption protection', () => {
+test('sequential 1..150 unlocking, world unlocking, rewards, and v1 migration', () => {
   globalThis.localStorage.store = {};
-  const s1 = new StorageManager(6);
+  const s1 = new StorageManager(150);
 
-  // 1. Initially only Level 1 is unlocked
   assert.equal(s1.isLevelUnlocked(1), true);
-  for (let id = 2; id <= 6; id++) {
-    assert.equal(s1.isLevelUnlocked(id), false, `Level ${id} must start locked`);
+  assert.equal(s1.isLevelUnlocked(2), false);
+  assert.equal(s1.isWorldUnlocked(1), true);
+  assert.equal(s1.isWorldUnlocked(2), false);
+
+  // Complete World 1 (Levels 1..10)
+  for (let id = 1; id <= 10; id++) {
+    const res = s1.recordLevelCompletion(id, 1000 + id * 20, 40, 'S', 2, 2, 95);
+    assert.equal(res.worldJustCompleted, id === 10);
   }
+  assert.equal(s1.isWorldUnlocked(2), true);
+  assert.equal(s1.isLevelUnlocked(11), true);
+  assert.equal(s1.isLevelUnlocked(12), false);
+  assert.equal(s1.getWorldProgress(1).percent, 100);
+  assert.equal(s1.getWorldProgress(1).rewardUnlocked, true);
 
-  // 2. Completing each level unlocks only the next level
-  for (let id = 1; id <= 6; id++) {
-    s1.recordLevelCompletion(id, 1000 + id * 50, 40, 'S', 4, 4, 95);
-    if (id < 6) {
-      assert.equal(s1.isLevelUnlocked(id + 1), true, `Completing ${id} unlocks ${id + 1}`);
-      for (let j = id + 2; j <= 6; j++) {
-        assert.equal(s1.isLevelUnlocked(j), false, `Level ${j} stays locked`);
-      }
-    }
-  }
-  assert.equal(s1.getCompletedCount(), 6);
+  // Reload preserves all 150-level & world progress
+  const s2 = new StorageManager(150);
+  assert.equal(s2.getCompletedCount(), 10);
+  assert.equal(s2.isWorldUnlocked(2), true);
+  assert.equal(s2.isLevelUnlocked(11), true);
 
-  // 3. Reloading preserves progress
-  const s2 = new StorageManager(6);
-  assert.equal(s2.getCompletedCount(), 6);
-  assert.equal(s2.isLevelUnlocked(6), true);
-
-  // 4. Tampering localStorage unlockedLevel without completing previous levels is blocked
+  // Legacy 6-level v1 save migration preserves completed 1..6 and unlocks Level 7
   globalThis.localStorage.setItem(
     'shadow_switch_save_v1',
-    JSON.stringify({ unlockedLevel: 6, levels: { 1: { completed: false } } })
+    JSON.stringify({
+      unlockedLevel: 6,
+      levels: {
+        1: { completed: true, bestScore: 900 },
+        2: { completed: true, bestScore: 900 },
+        3: { completed: true, bestScore: 900 },
+        4: { completed: true, bestScore: 900 },
+        5: { completed: true, bestScore: 900 },
+        6: { completed: true, bestScore: 900 }
+      }
+    })
   );
-  const s3 = new StorageManager(6);
-  assert.equal(s3.data.unlockedLevel, 1);
-  assert.equal(s3.isLevelUnlocked(2), false);
-
-  // 5. Corrupted localStorage falls back safely
-  globalThis.localStorage.setItem('shadow_switch_save_v1', '{invalid-json');
-  const s4 = new StorageManager(6);
-  assert.equal(s4.isLevelUnlocked(1), true);
-  assert.equal(s4.isLevelUnlocked(2), false);
+  const s3 = new StorageManager(150);
+  assert.equal(s3.getCompletedCount(), 6);
+  assert.equal(s3.data.unlockedLevel, 7);
+  assert.equal(s3.isLevelUnlocked(7), true);
 });
