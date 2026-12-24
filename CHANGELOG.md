@@ -10,3 +10,4 @@
 - Pass 78: Verified and documented dynamic level registry abstraction (#8/839)
 - Pass 79: Verified and documented campaign per-level run aggregation (#9/839)
 - Pass 80: Verified and documented checkpoint state restoration sync (#10/839)
+- Pass 81: Verified and documented energy soft-lock passive regeneration (#11/839)
