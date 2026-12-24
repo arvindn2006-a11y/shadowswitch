@@ -138,3 +138,4 @@
 - Pass 206: Verified and documented shadow target cycle button UX (#136/839)
 - Pass 207: Verified and documented upward ledge corner-correction tolerance (#137/839)
 - Pass 208: Verified and documented adaptive keyboard and touch hints (#138/839)
+- Pass 209: Verified and documented fullscreen toggle graceful fallback (#139/839)
