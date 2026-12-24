@@ -204,3 +204,4 @@
 - Pass 272: Verified and documented destination ghost silhouette render (#202/839)
 - Pass 273: Verified and documented invalid target world-space badge (#203/839)
 - Pass 274: Verified and documented mid-air swap momentum preservation (#204/839)
+- Pass 275: Verified and documented post-switch grace invulnerability (#205/839)
