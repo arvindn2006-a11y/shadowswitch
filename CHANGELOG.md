@@ -141,3 +141,4 @@
 - Pass 209: Verified and documented fullscreen toggle graceful fallback (#139/839)
 - Pass 210: Verified and documented mirror shadow symmetry movement (#140/839)
 - Pass 211: Verified and documented switch trajectory arc preview (#141/839)
+- Pass 212: Verified and documented destination ghost silhouette render (#142/839)
