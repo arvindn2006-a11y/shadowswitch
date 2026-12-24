@@ -74,7 +74,7 @@ test('AbilitySystem respects Skill Tree cooldown multiplier', () => {
   };
   assert.equal(abilities.trigger('split', engine), true);
   assert.equal(abilities.splitTimer, 9.0);
-  assert.equal(abilities.cooldowns.split, 5.6);
+  assert.ok(Math.abs(abilities.cooldowns.split - 5.6) < 1e-6);
 });
 
 test('Handcrafted signature Levels 7 and 8 have safe spawns, shadows, and triggers', () => {
