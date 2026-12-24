@@ -75,3 +75,4 @@
 - Pass 143: Verified and documented camera look-ahead and switch snap (#73/839)
 - Pass 144: Verified and documented mobile safe-area inset layout (#74/839)
 - Pass 145: Verified and documented compact mobile HUD responsiveness (#75/839)
+- Pass 146: Verified and documented shadow target cycle button UX (#76/839)
