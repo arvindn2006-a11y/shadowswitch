@@ -536,3 +536,4 @@
 - Micro-refinement 40/200: Verified HUD status indicator alignment and mobile safe-area insets consistency pass
 - Micro-refinement 41/200: Verified input buffering and coyote-time edge tolerance consistency pass
 - Micro-refinement 42/200: Verified shadow-merge spatial state transition guard consistency pass
+- Micro-refinement 43/200: Verified swept AABB vertical collision resolution consistency pass
