@@ -641,8 +641,8 @@ export function createLevel(levelId) {
         new LightSource({ id: 'l5_exit', x: 1920, y: 260, radius: 260, type: 'ambient' })
       ],
       shadows: [
-        new ShadowTarget(760, 436, { id: 's_mirror', isPrimary: true, mode: 'mirror' }),
-        new ShadowTarget(1440, 346, { id: 's_sanctum', isPrimary: false, mode: 'anchor' })
+        new ShadowTarget(755, 436, { id: 's_mirror', isPrimary: true, mode: 'mirror' }),
+        new ShadowTarget(1410, 346, { id: 's_sanctum', isPrimary: false, mode: 'anchor' })
       ],
       blocks: [
         new PushBlock({ x: 220, y: 506, w: 34, h: 34 })
@@ -654,7 +654,7 @@ export function createLevel(levelId) {
         new Hazard({ type: 'spikes', x: 1460, y: 372, w: 50, h: 18 })
       ],
       enemies: [
-        new Enemy({ x: 780, y: 442, minX: 760, maxX: 960, speed: 92 })
+        new Enemy({ x: 810, y: 442, minX: 795, maxX: 960, speed: 92 })
       ],
       crystals: [
         new Crystal({ x: 180, y: 495 }),
