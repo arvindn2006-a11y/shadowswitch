@@ -39,3 +39,19 @@ test('StorageManager persists difficulty, textSize, and endlessBest', () => {
   assert.equal(s2.getSettings().textSize, 'large');
   assert.equal(s2.data.endlessBest, 12);
 });
+
+test('Spike hazard hitbox uses fair inset margin and AudioEngine safely handles muted state', async () => {
+  const { Hazard } = await import('../src/game/Entities.js');
+  const { AudioEngine } = await import('../src/engine/AudioEngine.js');
+  const spikes = new Hazard({ type: 'spikes', x: 100, y: 482, w: 48, h: 18 });
+  const hb = spikes.getHitbox();
+  assert.equal(hb.x, 105);
+  assert.equal(hb.y, 488);
+  assert.equal(hb.w, 38);
+  assert.equal(hb.h, 12);
+
+  const audio = new AudioEngine({ muted: true });
+  audio.playJump();
+  audio.playLand();
+  assert.equal(audio.settings.muted, true);
+});
