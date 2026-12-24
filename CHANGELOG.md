@@ -373,3 +373,4 @@
 - Pass 441: Verified and documented energy soft-lock passive regeneration (#371/839)
 - Pass 442: Verified and documented responsive virtual viewport scaling (#372/839)
 - Pass 443: Verified and documented camera look-ahead and switch snap (#373/839)
+- Pass 444: Verified and documented mobile safe-area inset layout (#374/839)
