@@ -201,3 +201,4 @@
 - Pass 269: Verified and documented fullscreen toggle graceful fallback (#199/839)
 - Pass 270: Verified and documented mirror shadow symmetry movement (#200/839)
 - Pass 271: Verified and documented switch trajectory arc preview (#201/839)
+- Pass 272: Verified and documented destination ghost silhouette render (#202/839)
