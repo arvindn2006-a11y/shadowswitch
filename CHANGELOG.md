@@ -591,3 +591,4 @@
 - Micro-refinement 95/200: Verified edge-triggered light switch debounce stability consistency pass
 - Micro-refinement 96/200: Verified checkpoint state restoration and energy regeneration consistency pass
 - Micro-refinement 97/200: Verified camera look-ahead damping and viewport scaling consistency pass
+- Micro-refinement 98/200: Verified boss phase transition telegraphs and hitbox parity consistency pass
