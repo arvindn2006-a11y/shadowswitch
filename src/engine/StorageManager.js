@@ -38,6 +38,8 @@ const DEFAULT_SETTINGS = {
   screenShake: true,
   speedrunMode: false,
   highContrast: false,
+  difficulty: 'normal',
+  textSize: 'normal',
   tutorialSeen: false,
   keybindings: { ...DEFAULT_KEYBINDINGS }
 };

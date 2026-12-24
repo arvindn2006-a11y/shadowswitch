@@ -68,6 +68,7 @@ export class GameEngine {
 
     this.setupCallbacks();
     this.bindUI();
+    this.applyTextSize(this.storage.getSettings().textSize);
     this.updateLevelSummaryUI();
     this.handleResize();
     window.addEventListener('resize', () => this.handleResize());
@@ -337,6 +338,18 @@ export class GameEngine {
     document.getElementById('setting-contrast')?.addEventListener('change', (e) => {
       this.storage.updateSettings({ highContrast: e.target.checked });
     });
+    document.getElementById('setting-difficulty')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ difficulty: e.target.value });
+    });
+    document.getElementById('setting-textsize')?.addEventListener('change', (e) => {
+      this.storage.updateSettings({ textSize: e.target.value });
+      this.applyTextSize(e.target.value);
+    });
+    onClick('btn-replay-tutorial', () => {
+      this.storage.updateSettings({ tutorialSeen: false });
+      this.activeMode = 'story';
+      this.startLevel(1, true);
+    });
 
     document.querySelectorAll('.keybind-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -444,6 +457,13 @@ export class GameEngine {
     }
   }
 
+  applyTextSize(size = 'normal') {
+    const root = document.documentElement;
+    root.classList.remove('text-small', 'text-large');
+    if (size === 'small') root.classList.add('text-small');
+    else if (size === 'large') root.classList.add('text-large');
+  }
+
   syncSettingsUI() {
     const s = this.storage.getSettings();
     const mVal = Math.round(s.musicVolume * 100);
@@ -462,6 +482,10 @@ export class GameEngine {
     if (hp) hp.checked = s.haptics !== false;
     const hc = document.getElementById('setting-contrast');
     if (hc) hc.checked = !!s.highContrast;
+    const df = document.getElementById('setting-difficulty');
+    if (df) df.value = s.difficulty || 'normal';
+    const ts = document.getElementById('setting-textsize');
+    if (ts) ts.value = s.textSize || 'normal';
     const kb = s.keybindings || DEFAULT_KEYBINDINGS;
     document.querySelectorAll('.keybind-btn').forEach((btn) => {
       const action = btn.dataset.bind;
@@ -751,12 +775,15 @@ export class GameEngine {
     }
     this.currentLevelId = levelId;
     this.level = createLevel(levelId);
+    const diff = this.storage.getSettings().difficulty || 'normal';
+    const diffHpBonus = diff === 'easy' ? 1 : 0;
+    const diffCostMult = diff === 'easy' ? 0.75 : diff === 'master' ? 1.2 : 1;
     this.level.maxEnergy += this.storage.getBonusMaxEnergy();
     this.level.switchCooldown *= this.storage.getCooldownMultiplier();
-    this.level.switchCost = Math.round(this.level.switchCost * this.storage.getSkillCostMultiplier());
+    this.level.switchCost = Math.round(this.level.switchCost * this.storage.getSkillCostMultiplier() * diffCostMult);
 
     const cos = COSMETICS.find((c) => c.id === (this.storage.data.cosmetic || 'crimson')) || COSMETICS[0];
-    const maxHp = this.activeMode === 'survival' ? 1 : 3 + this.storage.getBonusHealth();
+    const maxHp = this.activeMode === 'survival' ? 1 : 3 + diffHpBonus + this.storage.getBonusHealth();
     this.player = new Player(this.level.spawn.x, this.level.spawn.y, {
       maxHealth: maxHp,
       scarfColor: cos.scarf,

@@ -317,6 +317,26 @@
               <input id="setting-contrast" type="checkbox" />
             </div>
             <div class="setting-item">
+              <label for="setting-difficulty">Difficulty</label>
+              <select id="setting-difficulty" class="btn btn-sm">
+                <option value="easy">Easy</option>
+                <option value="normal" selected>Normal</option>
+                <option value="master">Master</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label for="setting-textsize">UI Text Size</label>
+              <select id="setting-textsize" class="btn btn-sm">
+                <option value="small">Compact</option>
+                <option value="normal" selected>Normal</option>
+                <option value="large">Large</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label>Tutorial</label>
+              <button id="btn-replay-tutorial" class="btn btn-secondary btn-sm">REPLAY TUTORIAL</button>
+            </div>
+            <div class="setting-item">
               <label>Keybindings (Left / Right / Jump / Switch)</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="btn btn-sm keybind-btn" data-bind="left">KeyA</button>
