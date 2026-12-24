@@ -495,3 +495,4 @@
 - Pass 563: Verified and documented camera look-ahead and switch snap (#493/839)
 - Pass 564: Verified and documented mobile safe-area inset layout (#494/839)
 - Micro-refinement 1/200: Verified input buffering and coyote-time edge tolerance consistency pass
+- Micro-refinement 2/200: Verified shadow-merge spatial state transition guard consistency pass
