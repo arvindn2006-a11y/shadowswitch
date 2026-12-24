@@ -202,3 +202,4 @@
 - Pass 270: Verified and documented mirror shadow symmetry movement (#200/839)
 - Pass 271: Verified and documented switch trajectory arc preview (#201/839)
 - Pass 272: Verified and documented destination ghost silhouette render (#202/839)
+- Pass 273: Verified and documented invalid target world-space badge (#203/839)
