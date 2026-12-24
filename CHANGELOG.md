@@ -142,3 +142,4 @@
 - Pass 210: Verified and documented mirror shadow symmetry movement (#140/839)
 - Pass 211: Verified and documented switch trajectory arc preview (#141/839)
 - Pass 212: Verified and documented destination ghost silhouette render (#142/839)
+- Pass 213: Verified and documented invalid target world-space badge (#143/839)
