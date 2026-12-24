@@ -490,3 +490,4 @@
 - Pass 558: Verified and documented dynamic level registry abstraction (#488/839)
 - Pass 559: Verified and documented campaign per-level run aggregation (#489/839)
 - Pass 560: Verified and documented checkpoint state restoration sync (#490/839)
+- Pass 561: Verified and documented energy soft-lock passive regeneration (#491/839)
