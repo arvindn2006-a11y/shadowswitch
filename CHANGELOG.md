@@ -292,3 +292,4 @@
 - Pass 360: Verified and documented Shadow Split duplicate anchor (#290/839)
 - Pass 361: Verified and documented Shadow Rift paired spatial portals (#291/839)
 - Pass 362: Verified and documented double-jump and wall-slide physics (#292/839)
+- Pass 363: Verified and documented 5 Major Boss multi-phase combat (#293/839)
