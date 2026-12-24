@@ -341,3 +341,4 @@
 - Pass 409: Verified and documented crumbling platform collapse cycle (#339/839)
 - Pass 410: Verified and documented phase barrier role-based collision (#340/839)
 - Pass 411: Verified and documented pushable monolith pressure plate sync (#341/839)
+- Pass 412: Verified and documented 15-world progression registry (#342/839)
