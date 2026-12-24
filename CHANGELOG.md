@@ -88,3 +88,4 @@
 - Pass 156: Verified and documented shadow echo afterimage trail (#86/839)
 - Pass 157: Verified and documented phase mastery warning-tile refund (#87/839)
 - Pass 158: Verified and documented 2D raycasted spotlight occlusion (#88/839)
+- Pass 159: Verified and documented obsidian and crimson palette harmony (#89/839)
