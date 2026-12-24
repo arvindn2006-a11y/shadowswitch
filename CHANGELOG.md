@@ -73,3 +73,4 @@
 - Pass 141: Verified and documented energy soft-lock passive regeneration (#71/839)
 - Pass 142: Verified and documented responsive virtual viewport scaling (#72/839)
 - Pass 143: Verified and documented camera look-ahead and switch snap (#73/839)
+- Pass 144: Verified and documented mobile safe-area inset layout (#74/839)
