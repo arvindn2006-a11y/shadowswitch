@@ -194,3 +194,4 @@
 - Pass 262: Verified and documented responsive virtual viewport scaling (#192/839)
 - Pass 263: Verified and documented camera look-ahead and switch snap (#193/839)
 - Pass 264: Verified and documented mobile safe-area inset layout (#194/839)
+- Pass 265: Verified and documented compact mobile HUD responsiveness (#195/839)
