@@ -117,7 +117,7 @@ export class BossEntity {
     } else if (this.state === 'telegraph') {
       this.stateTimer -= dt;
       if (this.stateTimer <= 0) {
-        // Fire shadow bolt + dash
+        // Fire shadow bolt (plus angled spread in Phase 2 for Major Bosses)
         this.projectiles.push({
           x: this.x + this.w / 2,
           y: this.y + this.h * 0.45,
@@ -126,6 +126,16 @@ export class BossEntity {
           r: this.isMajor ? 9 : 7,
           life: 2.4
         });
+        if (this.phase === 2 && this.isMajor) {
+          this.projectiles.push({
+            x: this.x + this.w / 2,
+            y: this.y + this.h * 0.45,
+            vx: this.dir * 225,
+            vy: -70,
+            r: 7,
+            life: 2.2
+          });
+        }
         this.state = 'dash';
         this.stateTimer = 0.45;
       }
@@ -134,6 +144,20 @@ export class BossEntity {
       this.x = Math.max(this.minX, Math.min(this.maxX, this.x));
       this.stateTimer -= dt;
       if (this.stateTimer <= 0) {
+        if (this.phase === 2) {
+          engine.particles?.emitWave(this.x + this.w / 2, this.y + this.h, this.color, 95, 0.35);
+          if (player.grounded && Math.abs(player.x - this.x) < 95) {
+            const dir = Math.sign(player.x - this.x) || -1;
+            if (player.triggerDamage(dir)) {
+              engine.audio?.playDamage();
+              engine.addShake?.(0.45);
+              if (player.health <= 0) {
+                engine.triggerFailure(`Crushed by ${this.name}'s shockwave.`);
+                return;
+              }
+            }
+          }
+        }
         this.state = 'patrol';
         this.attackCooldown = this.phase === 2 ? 1.5 : 2.1;
       }
