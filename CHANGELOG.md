@@ -454,3 +454,4 @@
 - Pass 522: Verified and documented energy conduit trigger wiring (#452/839)
 - Pass 523: Verified and documented sentinel patrol turnaround telegraph (#453/839)
 - Pass 524: Verified and documented Web Audio lookahead music scheduler (#454/839)
+- Pass 525: Verified and documented tab visibility auto-pause and mute (#455/839)
