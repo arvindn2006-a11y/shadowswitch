@@ -265,3 +265,4 @@
 - Pass 333: Verified and documented invalid target world-space badge (#263/839)
 - Pass 334: Verified and documented mid-air swap momentum preservation (#264/839)
 - Pass 335: Verified and documented post-switch grace invulnerability (#265/839)
+- Pass 336: Verified and documented shadow echo afterimage trail (#266/839)
