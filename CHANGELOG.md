@@ -284,3 +284,4 @@
 - Pass 352: Verified and documented 15-world progression registry (#282/839)
 - Pass 353: Verified and documented 150-level deterministic trial builder (#283/839)
 - Pass 354: Verified and documented pulsing and switchable laser hazards (#284/839)
+- Pass 355: Verified and documented World Completion Reward tracking (#285/839)
