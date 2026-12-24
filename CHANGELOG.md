@@ -385,3 +385,4 @@
 - Pass 453: Verified and documented invalid target world-space badge (#383/839)
 - Pass 454: Verified and documented mid-air swap momentum preservation (#384/839)
 - Pass 455: Verified and documented post-switch grace invulnerability (#385/839)
+- Pass 456: Verified and documented shadow echo afterimage trail (#386/839)
