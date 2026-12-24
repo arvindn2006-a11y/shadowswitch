@@ -135,3 +135,4 @@
 - Pass 203: Verified and documented camera look-ahead and switch snap (#133/839)
 - Pass 204: Verified and documented mobile safe-area inset layout (#134/839)
 - Pass 205: Verified and documented compact mobile HUD responsiveness (#135/839)
+- Pass 206: Verified and documented shadow target cycle button UX (#136/839)
