@@ -535,3 +535,4 @@
 - Micro-refinement 39/200: Verified audio synth envelope cleanup and mute persistence consistency pass
 - Micro-refinement 40/200: Verified HUD status indicator alignment and mobile safe-area insets consistency pass
 - Micro-refinement 41/200: Verified input buffering and coyote-time edge tolerance consistency pass
+- Micro-refinement 42/200: Verified shadow-merge spatial state transition guard consistency pass
