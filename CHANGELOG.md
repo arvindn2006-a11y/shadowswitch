@@ -159,3 +159,4 @@
 - Pass 227: Verified and documented mobile haptic feedback integration (#157/839)
 - Pass 228: Verified and documented exit portal swirl-in pull transition (#158/839)
 - Pass 229: Verified and documented crumbling platform collapse cycle (#159/839)
+- Pass 230: Verified and documented phase barrier role-based collision (#160/839)
