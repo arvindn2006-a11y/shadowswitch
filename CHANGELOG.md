@@ -360,3 +360,4 @@
 - Pass 428: Verified and documented Boss Intro Overlay and Results Dashboard (#358/839)
 - Pass 429: Verified and documented Challenge Mode Presets and Gravity Zones (#359/839)
 - Pass 430: Verified and documented automated Node unit test suite coverage (#360/839)
+- Pass 431: Verified and documented swept vertical AABB collision guard (#361/839)
