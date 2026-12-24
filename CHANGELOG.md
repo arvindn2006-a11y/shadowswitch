@@ -117,3 +117,4 @@
 - Pass 185: Verified and documented 5-Act narrative and 3 Endings (#115/839)
 - Pass 186: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#116/839)
 - Pass 187: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#117/839)
+- Pass 188: Verified and documented Boss Intro Overlay and Results Dashboard (#118/839)
