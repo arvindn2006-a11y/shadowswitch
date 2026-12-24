@@ -230,3 +230,4 @@
 - Pass 298: Verified and documented Shadow Echo movement replay buffer (#228/839)
 - Pass 299: Verified and documented Shadow Possession enemy pacification (#229/839)
 - Pass 300: Verified and documented Shadow Split duplicate anchor (#230/839)
+- Pass 301: Verified and documented Shadow Rift paired spatial portals (#231/839)
