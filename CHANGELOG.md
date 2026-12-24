@@ -662,3 +662,4 @@
 - Micro-refinement 166/200: Verified checkpoint state restoration and energy regeneration consistency pass
 - Micro-refinement 167/200: Verified camera look-ahead damping and viewport scaling consistency pass
 - Micro-refinement 168/200: Verified boss phase transition telegraphs and hitbox parity consistency pass
+- Micro-refinement 169/200: Verified audio synth envelope cleanup and mute persistence consistency pass
