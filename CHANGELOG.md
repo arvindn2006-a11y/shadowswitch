@@ -13,3 +13,4 @@
 - Pass 81: Verified and documented energy soft-lock passive regeneration (#11/839)
 - Pass 82: Verified and documented responsive virtual viewport scaling (#12/839)
 - Pass 83: Verified and documented camera look-ahead and switch snap (#13/839)
+- Pass 84: Verified and documented mobile safe-area inset layout (#14/839)
