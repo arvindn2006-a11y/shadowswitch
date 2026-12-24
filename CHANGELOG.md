@@ -492,3 +492,4 @@
 - Pass 560: Verified and documented checkpoint state restoration sync (#490/839)
 - Pass 561: Verified and documented energy soft-lock passive regeneration (#491/839)
 - Pass 562: Verified and documented responsive virtual viewport scaling (#492/839)
+- Pass 563: Verified and documented camera look-ahead and switch snap (#493/839)
