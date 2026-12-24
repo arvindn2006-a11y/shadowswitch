@@ -437,3 +437,4 @@
 - Pass 505: Verified and documented compact mobile HUD responsiveness (#435/839)
 - Pass 506: Verified and documented shadow target cycle button UX (#436/839)
 - Pass 507: Verified and documented upward ledge corner-correction tolerance (#437/839)
+- Pass 508: Verified and documented adaptive keyboard and touch hints (#438/839)
