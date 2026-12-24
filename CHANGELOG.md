@@ -459,3 +459,4 @@
 - Pass 527: Verified and documented mobile haptic feedback integration (#457/839)
 - Pass 528: Verified and documented exit portal swirl-in pull transition (#458/839)
 - Pass 529: Verified and documented crumbling platform collapse cycle (#459/839)
+- Pass 530: Verified and documented phase barrier role-based collision (#460/839)
