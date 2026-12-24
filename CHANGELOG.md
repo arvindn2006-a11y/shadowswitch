@@ -45,3 +45,4 @@
 - Pass 113: Verified and documented 150-level deterministic trial builder (#43/839)
 - Pass 114: Verified and documented pulsing and switchable laser hazards (#44/839)
 - Pass 115: Verified and documented World Completion Reward tracking (#45/839)
+- Pass 116: Verified and documented legacy v1 save-data migration (#46/839)
