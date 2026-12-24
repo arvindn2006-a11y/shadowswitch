@@ -25,3 +25,4 @@
 - Pass 93: Verified and documented invalid target world-space badge (#23/839)
 - Pass 94: Verified and documented mid-air swap momentum preservation (#24/839)
 - Pass 95: Verified and documented post-switch grace invulnerability (#25/839)
+- Pass 96: Verified and documented shadow echo afterimage trail (#26/839)
