@@ -176,3 +176,4 @@
 - Pass 244: Verified and documented 10 World Guardian mini-bosses (#174/839)
 - Pass 245: Verified and documented 5-Act narrative and 3 Endings (#175/839)
 - Pass 246: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#176/839)
+- Pass 247: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#177/839)
