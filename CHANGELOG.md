@@ -330,3 +330,4 @@
 - Pass 398: Verified and documented 2D raycasted spotlight occlusion (#328/839)
 - Pass 399: Verified and documented obsidian and crimson palette harmony (#329/839)
 - Pass 400: Verified and documented procedural stone masonry seams (#330/839)
+- Pass 401: Verified and documented theme parallax silhouette layers (#331/839)
