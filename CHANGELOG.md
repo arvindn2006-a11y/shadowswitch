@@ -404,3 +404,4 @@
 - Pass 472: Verified and documented 15-world progression registry (#402/839)
 - Pass 473: Verified and documented 150-level deterministic trial builder (#403/839)
 - Pass 474: Verified and documented pulsing and switchable laser hazards (#404/839)
+- Pass 475: Verified and documented World Completion Reward tracking (#405/839)
