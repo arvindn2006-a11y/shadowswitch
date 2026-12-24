@@ -54,6 +54,7 @@ function createDefaultSave(levelCount) {
     cosmetic: 'crimson',
     endingChoice: 'harmony',
     newGamePlusUnlocked: false,
+    endlessBest: 0,
     settings: { ...DEFAULT_SETTINGS, keybindings: { ...DEFAULT_KEYBINDINGS } }
   };
 }
@@ -115,6 +116,7 @@ export class StorageManager {
         cosmetic: parsed.cosmetic || 'crimson',
         endingChoice: parsed.endingChoice || 'harmony',
         newGamePlusUnlocked: !!parsed.newGamePlusUnlocked,
+        endlessBest: parsed.endlessBest || 0,
         settings: {
           ...DEFAULT_SETTINGS,
           ...(parsed.settings || {}),

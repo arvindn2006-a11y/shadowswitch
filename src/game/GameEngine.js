@@ -25,9 +25,10 @@ export class GameEngine {
     this.renderer = new Renderer(this.lighting);
     this.abilities = new AbilitySystem();
     this.boss = null;
-    this.activeMode = 'story'; // 'story' | 'timeattack' | 'bossrush' | 'daily' | 'survival' | 'ngplus'
+    this.activeMode = 'story'; // 'story' | 'timeattack' | 'bossrush' | 'daily' | 'survival' | 'endless' | 'ngplus'
     this.bossRushQueue = [30, 60, 90, 120, 150];
     this.bossRushIndex = 0;
+    this.endlessStreak = 0;
 
     this.state = 'INTRO'; // INTRO, MENU, LEVELS, HOWTO, SETTINGS, CREDITS, STORY, PLAYING, PAUSED, VICTORY, FAILURE, ENDING
     this.prevMenuState = 'MENU';
@@ -184,8 +185,21 @@ export class GameEngine {
     };
 
     onClick('btn-play', () => {
+      this.activeMode = 'story';
       const nextUnlocked = this.storage.data.unlockedLevel || 1;
       this.startStoryForLevel(nextUnlocked);
+    });
+
+    onClick('btn-new-game', () => {
+      this.activeMode = 'story';
+      this.campaignRuns = {};
+      this.startStoryForLevel(1);
+    });
+
+    onClick('btn-achievements', () => {
+      this.renderAchievementsDashboard();
+      this.state = 'ACHIEVEMENTS';
+      this.showScreen('screen-achievements');
     });
 
     onClick('btn-level-select', () => {
@@ -216,6 +230,11 @@ export class GameEngine {
     onClick('btn-mode-survival', () => {
       this.activeMode = 'survival';
       this.startLevel(1, true);
+    });
+    onClick('btn-mode-endless', () => {
+      this.activeMode = 'endless';
+      this.endlessStreak = 0;
+      this.startLevel(10, true);
     });
     onClick('btn-mode-ngplus', () => {
       if (!this.storage.data.newGamePlusUnlocked && !this.storage.isLevelUnlocked(150)) {
@@ -448,6 +467,33 @@ export class GameEngine {
       const action = btn.dataset.bind;
       if (action && kb[action]) btn.textContent = kb[action];
     });
+  }
+
+  renderAchievementsDashboard() {
+    const achList = document.getElementById('achievements-list');
+    if (achList) {
+      achList.innerHTML = '';
+      for (const a of ACHIEVEMENTS) {
+        const unlocked = !!this.storage.data.achievements?.[a.id];
+        const row = document.createElement('div');
+        row.style.opacity = unlocked ? '1' : '0.5';
+        row.innerHTML = `${unlocked ? '✓' : '🔒'} <strong>${a.name}</strong> — ${a.desc}`;
+        achList.appendChild(row);
+      }
+    }
+    const artList = document.getElementById('artifacts-inventory-list');
+    if (artList) {
+      artList.innerHTML = '';
+      for (const w of WORLDS) {
+        const wp = this.storage.getWorldProgress(w.id);
+        const row = document.createElement('div');
+        row.style.opacity = wp.rewardUnlocked ? '1' : '0.5';
+        row.innerHTML = wp.rewardUnlocked
+          ? `★ <strong>${w.rewardTitle}</strong> (World ${w.id})`
+          : `🔒 World ${w.id} Artifact — Clear Levels ${wp.startId}–${wp.endId}`;
+        artList.appendChild(row);
+      }
+    }
   }
 
   applyEndingText(choice = 'harmony') {
@@ -1041,6 +1087,18 @@ export class GameEngine {
     else if (finalScore >= 700) rating = 'A';
 
     this.storage.addXp(100 + this.crystalsCollected * 25 + (this.boss?.defeated ? 150 : 0));
+
+    if (this.activeMode === 'endless') {
+      this.endlessStreak++;
+      if (this.endlessStreak > (this.storage.data.endlessBest || 0)) {
+        this.storage.data.endlessBest = this.endlessStreak;
+        this.storage.save();
+      }
+      const nextEndless = 10 + ((this.endlessStreak * 7) % (getLevelCount() - 10));
+      this.showToast(`Endless Streak: ${this.endlessStreak}!`, 1.8);
+      this.startLevel(nextEndless, true);
+      return;
+    }
 
     if (this.activeMode === 'bossrush') {
       this.bossRushIndex++;

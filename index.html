@@ -136,8 +136,10 @@
           </div>
           <nav class="menu-nav">
             <button id="btn-play" class="btn btn-primary btn-lg">PLAY / CONTINUE</button>
+            <button id="btn-new-game" class="btn btn-secondary">NEW GAME</button>
             <button id="btn-level-select" class="btn btn-secondary">CAMPAIGN &amp; WORLDS</button>
             <button id="btn-modes" class="btn btn-secondary">GAME MODES &amp; SKILLS</button>
+            <button id="btn-achievements" class="btn btn-secondary">ACHIEVEMENTS &amp; ARTIFACTS</button>
             <button id="btn-how-to-play" class="btn btn-secondary">HOW TO PLAY</button>
             <button id="btn-settings" class="btn btn-secondary">SETTINGS</button>
             <button id="btn-credits" class="btn btn-secondary">CREDITS</button>
@@ -191,6 +193,7 @@
                 <button id="btn-mode-bossrush" class="btn btn-sm btn-secondary">⚔ BOSS RUSH (5 MAJOR BOSSES)</button>
                 <button id="btn-mode-daily" class="btn btn-sm btn-secondary">◈ DAILY SHADOW TRIAL</button>
                 <button id="btn-mode-survival" class="btn btn-sm btn-secondary">♥ SURVIVAL (1 HP)</button>
+                <button id="btn-mode-endless" class="btn btn-sm btn-secondary">∞ ENDLESS SHADOW</button>
                 <button id="btn-mode-ngplus" class="btn btn-sm btn-secondary">★ NEW GAME PLUS</button>
               </div>
             </div>
@@ -205,6 +208,29 @@
             <div class="howto-card">
               <h3>5-ACT LORE JOURNAL</h3>
               <div id="lore-journal-list" style="font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements & Artifacts Inventory -->
+      <div id="screen-achievements" class="screen screen-modal">
+        <div class="modal-card modal-wide">
+          <div class="modal-header">
+            <h2>ACHIEVEMENTS &amp; ARTIFACTS</h2>
+            <button class="btn-close" data-back="menu">✕</button>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <h3>TRIAL ACHIEVEMENTS</h3>
+              <div id="achievements-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+            </div>
+            <div class="howto-card">
+              <h3>WORLD ARTIFACT INVENTORY</h3>
+              <div id="artifacts-inventory-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
             </div>
           </div>
           <div class="modal-footer">
