@@ -208,3 +208,4 @@
 - Pass 276: Verified and documented shadow echo afterimage trail (#206/839)
 - Pass 277: Verified and documented phase mastery warning-tile refund (#207/839)
 - Pass 278: Verified and documented 2D raycasted spotlight occlusion (#208/839)
+- Pass 279: Verified and documented obsidian and crimson palette harmony (#209/839)
