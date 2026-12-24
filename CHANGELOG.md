@@ -158,3 +158,4 @@
 - Pass 226: Verified and documented crystal streak pitch escalation (#156/839)
 - Pass 227: Verified and documented mobile haptic feedback integration (#157/839)
 - Pass 228: Verified and documented exit portal swirl-in pull transition (#158/839)
+- Pass 229: Verified and documented crumbling platform collapse cycle (#159/839)
