@@ -9,7 +9,8 @@ import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } fr
 import { WORLDS, LEVELS_PER_WORLD, getWorldForLevel, getWorldById } from './WorldData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 import { AbilitySystem } from './AbilitySystem.js';
-import { BossEntity, getBossConfigForLevel } from './BossSystem.js';
+import { BossEntity, getBossConfigForLevel, MAJOR_BOSSES } from './BossSystem.js';
+import { ACTS, SKILL_TREE, COSMETICS, ENDINGS, getActForWorld, getDailyTrialLevelId } from './CampaignSystem.js';
 
 export class GameEngine {
   constructor() {
@@ -24,6 +25,9 @@ export class GameEngine {
     this.renderer = new Renderer(this.lighting);
     this.abilities = new AbilitySystem();
     this.boss = null;
+    this.activeMode = 'story'; // 'story' | 'timeattack' | 'bossrush' | 'daily' | 'survival' | 'ngplus'
+    this.bossRushQueue = [30, 60, 90, 120, 150];
+    this.bossRushIndex = 0;
 
     this.state = 'INTRO'; // INTRO, MENU, LEVELS, HOWTO, SETTINGS, CREDITS, STORY, PLAYING, PAUSED, VICTORY, FAILURE, ENDING
     this.prevMenuState = 'MENU';
@@ -188,6 +192,49 @@ export class GameEngine {
       this.renderLevelCards();
       this.state = 'LEVELS';
       this.showScreen('screen-levels');
+    });
+
+    onClick('btn-modes', () => {
+      this.renderModesAndSkills();
+      this.state = 'MODES';
+      this.showScreen('screen-modes');
+    });
+
+    onClick('btn-mode-timeattack', () => {
+      this.activeMode = 'timeattack';
+      this.startLevel(this.storage.data.unlockedLevel || 1, true);
+    });
+    onClick('btn-mode-bossrush', () => {
+      this.activeMode = 'bossrush';
+      this.bossRushIndex = 0;
+      this.startLevel(this.bossRushQueue[0], true);
+    });
+    onClick('btn-mode-daily', () => {
+      this.activeMode = 'daily';
+      this.startLevel(getDailyTrialLevelId(getLevelCount()), true);
+    });
+    onClick('btn-mode-survival', () => {
+      this.activeMode = 'survival';
+      this.startLevel(1, true);
+    });
+    onClick('btn-mode-ngplus', () => {
+      if (!this.storage.data.newGamePlusUnlocked && !this.storage.isLevelUnlocked(150)) {
+        this.showToast('Complete the Campaign to unlock New Game Plus!', 2.0);
+        return;
+      }
+      this.activeMode = 'ngplus';
+      this.startLevel(1, true);
+    });
+
+    document.querySelectorAll('.ending-choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.ending;
+        if (key && ENDINGS[key]) {
+          this.storage.data.endingChoice = key;
+          this.storage.save();
+          this.applyEndingText(key);
+        }
+      });
     });
 
     onClick('btn-how-to-play', () => {
@@ -403,6 +450,79 @@ export class GameEngine {
     });
   }
 
+  applyEndingText(choice = 'harmony') {
+    const e = ENDINGS[choice] || ENDINGS.harmony;
+    const cEl = document.getElementById('ending-crown-text');
+    const tEl = document.getElementById('ending-title-text');
+    const sEl = document.getElementById('ending-sub-text');
+    if (cEl) cEl.textContent = e.crown;
+    if (tEl) tEl.textContent = e.title;
+    if (sEl) sEl.textContent = e.sub;
+  }
+
+  renderModesAndSkills() {
+    const xp = this.storage.data.xp || 0;
+    const sp = this.storage.data.skillPoints || 0;
+    const xpBadge = document.getElementById('modes-xp-badge');
+    if (xpBadge) xpBadge.textContent = `XP: ${xp} • SP: ${sp}`;
+
+    const skillList = document.getElementById('skill-tree-list');
+    if (skillList) {
+      skillList.innerHTML = '';
+      for (const sk of SKILL_TREE) {
+        const owned = !!this.storage.data.skills?.[sk.id];
+        const btn = document.createElement('button');
+        btn.className = `btn btn-sm ${owned ? 'btn-primary' : 'btn-secondary'}`;
+        btn.textContent = owned ? `✓ ${sk.name}` : `${sk.name} (${sk.cost} SP) — ${sk.desc}`;
+        btn.disabled = owned || sp < sk.cost;
+        btn.addEventListener('click', () => {
+          if (this.storage.buySkill(sk.id, sk.cost)) {
+            this.audio.playCheckpoint();
+            this.renderModesAndSkills();
+          }
+        });
+        skillList.appendChild(btn);
+      }
+    }
+
+    const cosList = document.getElementById('cosmetics-list');
+    if (cosList) {
+      cosList.innerHTML = '';
+      for (const cos of COSMETICS) {
+        const unlocked = xp >= cos.unlockXp;
+        const equipped = (this.storage.data.cosmetic || 'crimson') === cos.id;
+        const btn = document.createElement('button');
+        btn.className = `btn btn-sm ${equipped ? 'btn-primary' : 'btn-secondary'}`;
+        btn.textContent = !unlocked
+          ? `🔒 ${cos.name} (${cos.unlockXp} XP)`
+          : equipped
+          ? `✓ Equipped: ${cos.name}`
+          : `Equip ${cos.name}`;
+        btn.disabled = !unlocked;
+        btn.addEventListener('click', () => {
+          this.storage.data.cosmetic = cos.id;
+          this.storage.save();
+          this.renderModesAndSkills();
+        });
+        cosList.appendChild(btn);
+      }
+    }
+
+    const loreList = document.getElementById('lore-journal-list');
+    if (loreList) {
+      const unlockedWorld = getWorldForLevel(this.storage.data.unlockedLevel || 1).id;
+      loreList.innerHTML = '';
+      for (const act of ACTS) {
+        const isUnlocked = unlockedWorld >= act.worlds[0];
+        const p = document.createElement('p');
+        p.innerHTML = isUnlocked
+          ? `<strong>${act.name}:</strong> ${act.lore}`
+          : `<strong>${act.name}:</strong> 🔒 Reach World ${act.worlds[0]} to unlock.`;
+        loreList.appendChild(p);
+      }
+    }
+  }
+
   updateLevelSummaryUI() {
     const total = getLevelCount();
     const completed = this.storage.getCompletedCount();
@@ -577,15 +697,25 @@ export class GameEngine {
     this.showScreen('screen-story');
   }
 
-  startLevel(levelId) {
-    if (!this.storage.isLevelUnlocked(levelId)) {
+  startLevel(levelId, bypassLock = false) {
+    if (!bypassLock && !this.storage.isLevelUnlocked(levelId)) {
       this.audio.playSwitchInvalid();
       this.showLockedLevelMessage('Complete the previous level to unlock this level.');
       return;
     }
     this.currentLevelId = levelId;
     this.level = createLevel(levelId);
-    this.player = new Player(this.level.spawn.x, this.level.spawn.y);
+    this.level.maxEnergy += this.storage.getBonusMaxEnergy();
+    this.level.switchCooldown *= this.storage.getCooldownMultiplier();
+    this.level.switchCost = Math.round(this.level.switchCost * this.storage.getSkillCostMultiplier());
+
+    const cos = COSMETICS.find((c) => c.id === (this.storage.data.cosmetic || 'crimson')) || COSMETICS[0];
+    const maxHp = this.activeMode === 'survival' ? 1 : 3 + this.storage.getBonusHealth();
+    this.player = new Player(this.level.spawn.x, this.level.spawn.y, {
+      maxHealth: maxHp,
+      scarfColor: cos.scarf,
+      trimColor: cos.trim
+    });
     this.selectedShadow = this.level.shadows[0] || null;
     this.manualShadowTarget = null;
     this.particles.clear();
@@ -910,6 +1040,24 @@ export class GameEngine {
     else if (finalScore >= 950) rating = 'S';
     else if (finalScore >= 700) rating = 'A';
 
+    this.storage.addXp(100 + this.crystalsCollected * 25 + (this.boss?.defeated ? 150 : 0));
+
+    if (this.activeMode === 'bossrush') {
+      this.bossRushIndex++;
+      if (this.bossRushIndex < this.bossRushQueue.length) {
+        this.showToast('Next Major Boss!', 1.8);
+        this.startLevel(this.bossRushQueue[this.bossRushIndex], true);
+        return;
+      }
+      this.activeMode = 'story';
+    }
+
+    if (isFinalLevel(this.currentLevelId)) {
+      this.storage.data.newGamePlusUnlocked = true;
+      this.storage.save();
+      this.applyEndingText(this.storage.data.endingChoice || 'harmony');
+    }
+
     const prevUnlocked = this.storage.data.unlockedLevel;
     const completionInfo = this.storage.recordLevelCompletion(
       this.currentLevelId,
@@ -1066,6 +1214,10 @@ export class GameEngine {
     }
 
     this.levelTime += dt;
+    if (this.activeMode === 'timeattack' && this.levelTime >= 45) {
+      this.triggerFailure('Time Attack expired (45s limit).');
+      return;
+    }
     if (this.cooldown > 0) this.cooldown = Math.max(0, this.cooldown - dt);
 
     // Energy soft-lock protection: slow passive recovery up to switchCost

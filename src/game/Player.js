@@ -1,7 +1,7 @@
 import { resolveEntityPhysics } from './Physics.js';
 
 export class Player {
-  constructor(x, y) {
+  constructor(x, y, opts = {}) {
     this.w = 28;
     this.h = 44;
     this.spawnX = x;
@@ -29,9 +29,11 @@ export class Player {
     this.wallSlideTimer = 0;
 
     // Stats
-    this.maxHealth = 3;
-    this.health = 3;
+    this.maxHealth = opts.maxHealth ?? 3;
+    this.health = this.maxHealth;
     this.invulnTimer = 0;
+    this.scarfColor = opts.scarfColor || '#e5132b';
+    this.trimColor = opts.trimColor || 'rgba(155, 196, 226, 0.58)';
 
     // Animation state
     this.state = 'idle'; // idle, walk, run, jump, fall, land, switch, damage, victory
@@ -286,7 +288,7 @@ export class Player {
 
     // Flowing shadow-woven scarf
     const scarfWave = Math.sin(t * 7) * 3 - (isMoving ? 6 : 0);
-    ctx.fillStyle = this.state === 'damage' ? '#ff3d5a' : '#e5132b';
+    ctx.fillStyle = this.state === 'damage' ? '#ff3d5a' : this.scarfColor;
     ctx.beginPath();
     ctx.moveTo(-4, -30 + bob);
     ctx.quadraticCurveTo(-15, -28 + bob + scarfWave, -22, -20 + bob + scarfWave * 1.3);
@@ -319,7 +321,7 @@ export class Player {
     ctx.fill();
 
     // Glowing trim on cloak
-    ctx.strokeStyle = this.state === 'switch' ? '#f4f1ec' : 'rgba(155, 196, 226, 0.58)';
+    ctx.strokeStyle = this.state === 'switch' ? '#f4f1ec' : this.trimColor;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 

@@ -48,6 +48,12 @@ function createDefaultSave(levelCount) {
     levels: {},
     worldRewards: {},
     achievements: {},
+    xp: 0,
+    skillPoints: 0,
+    skills: {},
+    cosmetic: 'crimson',
+    endingChoice: 'harmony',
+    newGamePlusUnlocked: false,
     settings: { ...DEFAULT_SETTINGS, keybindings: { ...DEFAULT_KEYBINDINGS } }
   };
 }
@@ -103,6 +109,12 @@ export class StorageManager {
         levels,
         worldRewards,
         achievements: { ...(parsed.achievements || {}) },
+        xp: parsed.xp || 0,
+        skillPoints: parsed.skillPoints || 0,
+        skills: { ...(parsed.skills || {}) },
+        cosmetic: parsed.cosmetic || 'crimson',
+        endingChoice: parsed.endingChoice || 'harmony',
+        newGamePlusUnlocked: !!parsed.newGamePlusUnlocked,
         settings: {
           ...DEFAULT_SETTINGS,
           ...(parsed.settings || {}),
@@ -226,6 +238,42 @@ export class StorageManager {
     this.data.achievements[id] = Date.now();
     this.save();
     return true;
+  }
+
+  addXp(amount) {
+    const prevLevel = Math.floor((this.data.xp || 0) / 250);
+    this.data.xp = (this.data.xp || 0) + amount;
+    const newLevel = Math.floor(this.data.xp / 250);
+    if (newLevel > prevLevel) {
+      this.data.skillPoints = (this.data.skillPoints || 0) + (newLevel - prevLevel);
+    }
+    this.save();
+    return newLevel > prevLevel;
+  }
+
+  buySkill(skillId, cost = 1) {
+    if (!this.data.skills) this.data.skills = {};
+    if (this.data.skills[skillId] || (this.data.skillPoints || 0) < cost) return false;
+    this.data.skillPoints -= cost;
+    this.data.skills[skillId] = true;
+    this.save();
+    return true;
+  }
+
+  getSkillCostMultiplier() {
+    return this.data.skills?.energy_efficiency ? 0.85 : 1;
+  }
+
+  getBonusMaxEnergy() {
+    return this.data.skills?.max_energy ? 25 : 0;
+  }
+
+  getCooldownMultiplier() {
+    return this.data.skills?.swift_cooldown ? 0.8 : 1;
+  }
+
+  getBonusHealth() {
+    return this.data.skills?.vital_cloak ? 1 : 0;
   }
 
   reset() {
