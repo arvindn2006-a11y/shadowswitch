@@ -71,3 +71,4 @@
 - Pass 139: Verified and documented campaign per-level run aggregation (#69/839)
 - Pass 140: Verified and documented checkpoint state restoration sync (#70/839)
 - Pass 141: Verified and documented energy soft-lock passive regeneration (#71/839)
+- Pass 142: Verified and documented responsive virtual viewport scaling (#72/839)
