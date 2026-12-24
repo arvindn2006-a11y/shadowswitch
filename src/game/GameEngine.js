@@ -1470,6 +1470,7 @@ export class GameEngine {
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
     this.lastFrameTime = now;
     this.worldTime += dt;
+    this.input.pollGamepad();
 
     if (this.state === 'PLAYING') {
       if (this.hitStopTimer > 0) {

@@ -35,6 +35,8 @@ export class InputManager {
     this.onCanvasClick = null;
     this.lastInputMode =
       'ontouchstart' in window || navigator.maxTouchPoints > 0 ? 'touch' : 'keyboard';
+    this.pad = { left: false, right: false, jump: false, jumpJust: false, switchJust: false, cycleJust: false, pauseJust: false };
+    this.prevPadButtons = {};
 
     this.bindKeyboard();
     this.bindPointer();
@@ -201,12 +203,41 @@ export class InputManager {
     this.bindings = { ...this.bindings, ...(bindings || {}) };
   }
 
+  pollGamepad() {
+    this.pad.jumpJust = false;
+    this.pad.switchJust = false;
+    this.pad.cycleJust = false;
+    this.pad.pauseJust = false;
+    const pads = navigator.getGamepads ? navigator.getGamepads() : null;
+    const gp = pads && pads[0];
+    if (!gp) {
+      this.pad.left = false;
+      this.pad.right = false;
+      this.pad.jump = false;
+      return;
+    }
+    const pressed = (idx) => !!gp.buttons?.[idx]?.pressed;
+    const just = (idx) => {
+      const cur = pressed(idx);
+      const prev = !!this.prevPadButtons[idx];
+      this.prevPadButtons[idx] = cur;
+      return cur && !prev;
+    };
+    this.pad.left = (gp.axes?.[0] ?? 0) < -0.35 || pressed(14);
+    this.pad.right = (gp.axes?.[0] ?? 0) > 0.35 || pressed(15);
+    this.pad.jumpJust = just(0);
+    this.pad.jump = pressed(0);
+    this.pad.switchJust = just(2) || just(5);
+    this.pad.cycleJust = just(4);
+    this.pad.pauseJust = just(9);
+  }
+
   isLeft() {
-    return this.keys.has(this.bindings.left) || this.keys.has('ArrowLeft') || this.touch.left;
+    return this.keys.has(this.bindings.left) || this.keys.has('ArrowLeft') || this.touch.left || this.pad.left;
   }
 
   isRight() {
-    return this.keys.has(this.bindings.right) || this.keys.has('ArrowRight') || this.touch.right;
+    return this.keys.has(this.bindings.right) || this.keys.has('ArrowRight') || this.touch.right || this.pad.right;
   }
 
   isJumpPressed() {
@@ -215,7 +246,8 @@ export class InputManager {
       this.justPressed.has('Space') ||
       this.justPressed.has('KeyW') ||
       this.justPressed.has('ArrowUp') ||
-      this.touch.jumpJustPressed
+      this.touch.jumpJustPressed ||
+      this.pad.jumpJust
     );
   }
 
@@ -225,20 +257,21 @@ export class InputManager {
       this.keys.has('Space') ||
       this.keys.has('KeyW') ||
       this.keys.has('ArrowUp') ||
-      this.touch.jump
+      this.touch.jump ||
+      this.pad.jump
     );
   }
 
   isSwitchPressed() {
-    return this.justPressed.has(this.bindings.switch) || this.touch.switchJustPressed;
+    return this.justPressed.has(this.bindings.switch) || this.touch.switchJustPressed || this.pad.switchJust;
   }
 
   isCyclePressed() {
-    return this.justPressed.has('Tab') || this.justPressed.has('KeyQ') || this.touch.cycleJustPressed;
+    return this.justPressed.has('Tab') || this.justPressed.has('KeyQ') || this.touch.cycleJustPressed || this.pad.cycleJust;
   }
 
   isPausePressed() {
-    return this.justPressed.has('Escape');
+    return this.justPressed.has('Escape') || this.pad.pauseJust;
   }
 
   isRestartPressed() {
