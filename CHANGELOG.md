@@ -100,3 +100,4 @@
 - Pass 168: Verified and documented exit portal swirl-in pull transition (#98/839)
 - Pass 169: Verified and documented crumbling platform collapse cycle (#99/839)
 - Pass 170: Verified and documented phase barrier role-based collision (#100/839)
+- Pass 171: Verified and documented pushable monolith pressure plate sync (#101/839)
