@@ -645,3 +645,4 @@
 - Micro-refinement 149/200: Verified audio synth envelope cleanup and mute persistence consistency pass
 - Micro-refinement 150/200: Verified HUD status indicator alignment and mobile safe-area insets consistency pass
 - Micro-refinement 151/200: Verified input buffering and coyote-time edge tolerance consistency pass
+- Micro-refinement 152/200: Verified shadow-merge spatial state transition guard consistency pass
