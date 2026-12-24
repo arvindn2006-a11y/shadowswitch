@@ -237,3 +237,4 @@
 - Pass 305: Verified and documented 5-Act narrative and 3 Endings (#235/839)
 - Pass 306: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#236/839)
 - Pass 307: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#237/839)
+- Pass 308: Verified and documented Boss Intro Overlay and Results Dashboard (#238/839)
