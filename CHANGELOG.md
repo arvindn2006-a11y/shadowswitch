@@ -440,3 +440,4 @@
 - Pass 508: Verified and documented adaptive keyboard and touch hints (#438/839)
 - Pass 509: Verified and documented fullscreen toggle graceful fallback (#439/839)
 - Pass 510: Verified and documented mirror shadow symmetry movement (#440/839)
+- Pass 511: Verified and documented switch trajectory arc preview (#441/839)
