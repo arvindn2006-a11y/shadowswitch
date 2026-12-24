@@ -115,3 +115,4 @@
 - Pass 183: Verified and documented 5 Major Boss multi-phase combat (#113/839)
 - Pass 184: Verified and documented 10 World Guardian mini-bosses (#114/839)
 - Pass 185: Verified and documented 5-Act narrative and 3 Endings (#115/839)
+- Pass 186: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#116/839)
