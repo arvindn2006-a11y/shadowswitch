@@ -164,3 +164,4 @@
 - Pass 232: Verified and documented 15-world progression registry (#162/839)
 - Pass 233: Verified and documented 150-level deterministic trial builder (#163/839)
 - Pass 234: Verified and documented pulsing and switchable laser hazards (#164/839)
+- Pass 235: Verified and documented World Completion Reward tracking (#165/839)
