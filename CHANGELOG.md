@@ -233,3 +233,4 @@
 - Pass 301: Verified and documented Shadow Rift paired spatial portals (#231/839)
 - Pass 302: Verified and documented double-jump and wall-slide physics (#232/839)
 - Pass 303: Verified and documented 5 Major Boss multi-phase combat (#233/839)
+- Pass 304: Verified and documented 10 World Guardian mini-bosses (#234/839)
