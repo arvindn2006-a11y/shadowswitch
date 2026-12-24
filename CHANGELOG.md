@@ -84,3 +84,4 @@
 - Pass 152: Verified and documented destination ghost silhouette render (#82/839)
 - Pass 153: Verified and documented invalid target world-space badge (#83/839)
 - Pass 154: Verified and documented mid-air swap momentum preservation (#84/839)
+- Pass 155: Verified and documented post-switch grace invulnerability (#85/839)
