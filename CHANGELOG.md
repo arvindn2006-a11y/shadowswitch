@@ -430,3 +430,4 @@
 - Pass 498: Verified and documented dynamic level registry abstraction (#428/839)
 - Pass 499: Verified and documented campaign per-level run aggregation (#429/839)
 - Pass 500: Verified and documented checkpoint state restoration sync (#430/839)
+- Pass 501: Verified and documented energy soft-lock passive regeneration (#431/839)
