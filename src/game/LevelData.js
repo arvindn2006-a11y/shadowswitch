@@ -14,8 +14,10 @@ import {
   PushBlock
 } from './Entities.js';
 import { ShadowTarget } from './ShadowEntity.js';
+import { WORLDS, LEVELS_PER_WORLD } from './WorldData.js';
+import { buildTrialMeta, buildGeneratedLevel } from './LevelGenerator.js';
 
-export const LEVEL_META = [
+const HANDCRAFTED_META = [
   {
     id: 1,
     name: 'The First Shadow',
@@ -88,6 +90,15 @@ export const LEVEL_META = [
       'At the highest spire of the Eclipse, phase barriers sever flesh from shadow. Ascend the moving monoliths and unite both halves to master the spire.',
     cardGradient: 'linear-gradient(135deg, #060409 0%, #681022 100%)'
   }
+];
+
+export const TOTAL_LEVELS = WORLDS.length * LEVELS_PER_WORLD;
+
+export const LEVEL_META = [
+  ...HANDCRAFTED_META.map((m) => ({ ...m, worldId: 1, worldLevel: m.id })),
+  ...Array.from({ length: TOTAL_LEVELS - HANDCRAFTED_META.length }, (_, idx) =>
+    buildTrialMeta(HANDCRAFTED_META.length + 1 + idx)
+  )
 ];
 
 export function getLevelCount() {
@@ -670,6 +681,10 @@ export function createLevel(levelId) {
         }
       ]
     };
+  }
+
+  if (levelId >= 7) {
+    return buildGeneratedLevel(levelId, meta);
   }
 
   // LEVEL 6 — THE ECLIPSE SPIRE
