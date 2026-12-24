@@ -579,3 +579,4 @@
 - Micro-refinement 83/200: Verified swept AABB vertical collision resolution consistency pass
 - Micro-refinement 84/200: Verified moving platform horizontal and vertical carry sync consistency pass
 - Micro-refinement 85/200: Verified edge-triggered light switch debounce stability consistency pass
+- Micro-refinement 86/200: Verified checkpoint state restoration and energy regeneration consistency pass
