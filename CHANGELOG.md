@@ -207,3 +207,4 @@
 - Pass 275: Verified and documented post-switch grace invulnerability (#205/839)
 - Pass 276: Verified and documented shadow echo afterimage trail (#206/839)
 - Pass 277: Verified and documented phase mastery warning-tile refund (#207/839)
+- Pass 278: Verified and documented 2D raycasted spotlight occlusion (#208/839)
