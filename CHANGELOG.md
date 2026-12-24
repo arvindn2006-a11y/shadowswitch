@@ -224,3 +224,4 @@
 - Pass 292: Verified and documented 15-world progression registry (#222/839)
 - Pass 293: Verified and documented 150-level deterministic trial builder (#223/839)
 - Pass 294: Verified and documented pulsing and switchable laser hazards (#224/839)
+- Pass 295: Verified and documented World Completion Reward tracking (#225/839)
