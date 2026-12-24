@@ -425,3 +425,4 @@
 - Pass 493: Verified and documented moving platform vertical carry stability (#423/839)
 - Pass 494: Verified and documented door overlap safe ejection logic (#424/839)
 - Pass 495: Verified and documented edge-triggered light switch debounce (#425/839)
+- Pass 496: Verified and documented anchor shadow abyss recovery (#426/839)
