@@ -163,6 +163,24 @@ export class AudioEngine {
     this.playTone({ freq: 520, endFreq: 680, type: 'sine', duration: 0.06, gain: 0.08 });
   }
 
+  playEcho() {
+    this.playTone({ freq: 290, endFreq: 580, type: 'sine', duration: 0.24, gain: 0.16 });
+  }
+
+  playPossess() {
+    this.playTone({ freq: 140, endFreq: 310, type: 'sawtooth', duration: 0.28, gain: 0.14 });
+  }
+
+  playSplit() {
+    this.playTone({ freq: 440, endFreq: 660, type: 'triangle', duration: 0.2, gain: 0.16 });
+    this.playTone({ freq: 330, endFreq: 495, type: 'triangle', duration: 0.2, gain: 0.14, delay: 0.04 });
+  }
+
+  playRift() {
+    this.playNoise(0.16, 0.14, 1100);
+    this.playTone({ freq: 240, endFreq: 720, type: 'sine', duration: 0.3, gain: 0.18 });
+  }
+
   playEnergyRecharge() {
     this.playTone({ freq: 320, endFreq: 640, type: 'sine', duration: 0.24, gain: 0.18 });
     this.playTone({ freq: 480, endFreq: 960, type: 'triangle', duration: 0.24, gain: 0.14, delay: 0.06 });

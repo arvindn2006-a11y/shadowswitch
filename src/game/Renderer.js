@@ -165,6 +165,11 @@ export class Renderer {
     // Draw particles & energy waves
     particles.render(ctx);
 
+    // Draw active shadow abilities (Echo, Rift)
+    if (state.abilities) {
+      state.abilities.render(ctx, time);
+    }
+
     // Draw floating world score/pickup popups
     if (popups && popups.length > 0) {
       this.drawPopups(ctx, popups);

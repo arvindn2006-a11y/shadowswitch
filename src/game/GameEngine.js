@@ -8,6 +8,7 @@ import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity, resolveEntity
 import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } from './LevelData.js';
 import { WORLDS, LEVELS_PER_WORLD, getWorldForLevel, getWorldById } from './WorldData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
+import { AbilitySystem } from './AbilitySystem.js';
 
 export class GameEngine {
   constructor() {
@@ -20,6 +21,7 @@ export class GameEngine {
     this.particles = new ParticleSystem();
     this.lighting = new LightingSystem();
     this.renderer = new Renderer(this.lighting);
+    this.abilities = new AbilitySystem();
 
     this.state = 'INTRO'; // INTRO, MENU, LEVELS, HOWTO, SETTINGS, CREDITS, STORY, PLAYING, PAUSED, VICTORY, FAILURE, ENDING
     this.prevMenuState = 'MENU';
@@ -330,6 +332,15 @@ export class GameEngine {
     });
     onClick('btn-ending-menu', () => this.returnToMenu());
 
+    document.querySelectorAll('.ability-slot').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (this.state !== 'PLAYING') return;
+        this.audio.unlock();
+        const ab = btn.dataset.ability;
+        if (ab) this.abilities.trigger(ab, this);
+      });
+    });
+
     const fsBtn = document.getElementById('btn-hud-fullscreen');
     if (fsBtn) {
       const canFs = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -576,6 +587,7 @@ export class GameEngine {
     this.selectedShadow = this.level.shadows[0] || null;
     this.manualShadowTarget = null;
     this.particles.clear();
+    this.abilities.reset();
     this.popups.length = 0;
     this.shakeTrauma = 0;
     this.hitStopTimer = 0;
@@ -1005,6 +1017,10 @@ export class GameEngine {
     );
     document.getElementById('hud-score').textContent = this.score;
     document.getElementById('hud-crystals').textContent = `${this.crystalsCollected}/${this.level.crystals.length}`;
+    document.querySelectorAll('.ability-slot').forEach((btn) => {
+      const ab = btn.dataset.ability;
+      if (ab) btn.classList.toggle('cooling', (this.abilities.cooldowns[ab] || 0) > 0);
+    });
   }
 
   updatePlaying(dt) {
@@ -1070,16 +1086,24 @@ export class GameEngine {
       }
     }
 
+    // Update active Shadow Abilities & check ability hotkeys
+    this.abilities.update(dt, this);
+    const abilityPressed = this.input.getAbilityPressed();
+    if (abilityPressed) {
+      this.abilities.trigger(abilityPressed, this);
+    }
+
     // Update plates, switches, lights, doors
+    const allShadowsAndEchoes = [...this.level.shadows, ...this.abilities.getHelperShadows()];
     const triggerStates = {};
     for (const plate of this.level.plates) {
-      const justPressed = plate.update(this.player, this.level.shadows, this.level.blocks || []);
+      const justPressed = plate.update(this.player, allShadowsAndEchoes, this.level.blocks || []);
       if (justPressed) this.audio.playDoor();
       else if (!plate.pressed && plate.wasPressed) this.audio.playPlateRelease();
       triggerStates[plate.id] = plate.pressed;
     }
     for (const sw of this.level.switches) {
-      const toggled = sw.update(dt, this.player, this.level.shadows);
+      const toggled = sw.update(dt, this.player, allShadowsAndEchoes);
       if (toggled) {
         this.audio.playDoor();
         this.particles.emitWave(sw.x + sw.w / 2, sw.y + sw.h / 2, '#56e0ff', 65, 0.35);
@@ -1117,7 +1141,7 @@ export class GameEngine {
 
     for (const enemy of this.level.enemies) {
       enemy.update(dt);
-      if (aabbOverlap(this.player, enemy)) {
+      if (!enemy.possessed && aabbOverlap(this.player, enemy)) {
         const dir = Math.sign(this.player.x - enemy.x) || -1;
         if (this.player.triggerDamage(dir)) {
           this.audio.playDamage();
@@ -1293,6 +1317,7 @@ export class GameEngine {
             cooldown: this.cooldown,
             switchCooldown: this.level.switchCooldown,
             popups: this.popups,
+            abilities: this.abilities,
             inputMode: this.input.lastInputMode,
             highContrast: !!this.storage.getSettings().highContrast
           },

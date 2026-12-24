@@ -24,6 +24,9 @@ export class Player {
     this.jumpSpeed = -575;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.airJumpsLeft = 0;
+    this.maxAirJumps = 1; // Double jump support
+    this.wallSlideTimer = 0;
 
     // Stats
     this.maxHealth = 3;
@@ -55,6 +58,9 @@ export class Player {
     this.standingPlatform = null;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+    this.airJumpsLeft = 0;
+    this.maxAirJumps = 1; // Double jump support
+    this.wallSlideTimer = 0;
     this.afterimages.length = 0;
     this.invulnTimer = 1.2;
     this.state = 'idle';
@@ -127,6 +133,7 @@ export class Player {
     // Coyote time & jump buffer
     if (this.grounded) {
       this.coyoteTimer = 0.11;
+      this.airJumpsLeft = this.maxAirJumps;
     } else {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
     }
@@ -137,8 +144,16 @@ export class Player {
       this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     }
 
-    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
-      this.vy = this.jumpSpeed;
+    if (this.jumpBufferTimer > 0 && (this.coyoteTimer > 0 || this.onWall !== 0 || this.airJumpsLeft > 0)) {
+      const isWallJump = !this.grounded && this.coyoteTimer <= 0 && this.onWall !== 0;
+      const isAirJump = !this.grounded && this.coyoteTimer <= 0 && !isWallJump;
+      this.vy = isWallJump ? this.jumpSpeed * 0.92 : this.jumpSpeed;
+      if (isWallJump) {
+        this.vx = -this.onWall * 255;
+        this.facing = -this.onWall;
+      } else if (isAirJump) {
+        this.airJumpsLeft = Math.max(0, this.airJumpsLeft - 1);
+      }
       if (carryPlatform) {
         if (carryPlatform.vx) {
           this.vx += carryPlatform.vx;
@@ -172,6 +187,11 @@ export class Player {
     // Variable jump height
     if (!input.isJumpHeld() && this.vy < -180) {
       this.vy *= 0.88;
+    }
+
+    // Wall-slide friction when pressing against a wall while falling
+    if (!this.grounded && this.onWall !== 0 && moveDir === this.onWall && this.vy > 190) {
+      this.vy = 190;
     }
 
     this.onWall = 0;

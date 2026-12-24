@@ -249,6 +249,14 @@ export class InputManager {
     return this.justPressed.has('KeyP');
   }
 
+  getAbilityPressed() {
+    if (this.justPressed.has('Digit1') || this.justPressed.has('KeyZ')) return 'echo';
+    if (this.justPressed.has('Digit2') || this.justPressed.has('KeyX')) return 'possess';
+    if (this.justPressed.has('Digit3') || this.justPressed.has('KeyC')) return 'split';
+    if (this.justPressed.has('Digit4') || this.justPressed.has('KeyV')) return 'rift';
+    return null;
+  }
+
   endFrame() {
     this.justPressed.clear();
     this.touch.jumpJustPressed = false;
