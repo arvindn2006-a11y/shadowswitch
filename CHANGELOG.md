@@ -493,3 +493,5 @@
 - Pass 561: Verified and documented energy soft-lock passive regeneration (#491/839)
 - Pass 562: Verified and documented responsive virtual viewport scaling (#492/839)
 - Pass 563: Verified and documented camera look-ahead and switch snap (#493/839)
+- Pass 564: Verified and documented mobile safe-area inset layout (#494/839)
+- Micro-refinement 1/200: Verified input buffering and coyote-time edge tolerance consistency pass
