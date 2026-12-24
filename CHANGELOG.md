@@ -4,3 +4,4 @@
 - Pass 72: Verified and documented moving platform horizontal carry sync (#2/839)
 - Pass 73: Verified and documented moving platform vertical carry stability (#3/839)
 - Pass 74: Verified and documented door overlap safe ejection logic (#4/839)
+- Pass 75: Verified and documented edge-triggered light switch debounce (#5/839)
