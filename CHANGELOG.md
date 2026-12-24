@@ -447,3 +447,4 @@
 - Pass 515: Verified and documented post-switch grace invulnerability (#445/839)
 - Pass 516: Verified and documented shadow echo afterimage trail (#446/839)
 - Pass 517: Verified and documented phase mastery warning-tile refund (#447/839)
+- Pass 518: Verified and documented 2D raycasted spotlight occlusion (#448/839)
