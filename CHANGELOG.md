@@ -583,3 +583,4 @@
 - Micro-refinement 87/200: Verified camera look-ahead damping and viewport scaling consistency pass
 - Micro-refinement 88/200: Verified boss phase transition telegraphs and hitbox parity consistency pass
 - Micro-refinement 89/200: Verified audio synth envelope cleanup and mute persistence consistency pass
+- Micro-refinement 90/200: Verified HUD status indicator alignment and mobile safe-area insets consistency pass
