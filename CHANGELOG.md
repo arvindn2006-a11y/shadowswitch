@@ -120,3 +120,4 @@
 - Pass 188: Verified and documented Boss Intro Overlay and Results Dashboard (#118/839)
 - Pass 189: Verified and documented Challenge Mode Presets and Gravity Zones (#119/839)
 - Pass 190: Verified and documented automated Node unit test suite coverage (#120/839)
+- Pass 191: Verified and documented swept vertical AABB collision guard (#121/839)
