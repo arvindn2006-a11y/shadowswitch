@@ -261,3 +261,4 @@
 - Pass 329: Verified and documented fullscreen toggle graceful fallback (#259/839)
 - Pass 330: Verified and documented mirror shadow symmetry movement (#260/839)
 - Pass 331: Verified and documented switch trajectory arc preview (#261/839)
+- Pass 332: Verified and documented destination ghost silhouette render (#262/839)
