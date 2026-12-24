@@ -113,3 +113,4 @@
 - Pass 181: Verified and documented Shadow Rift paired spatial portals (#111/839)
 - Pass 182: Verified and documented double-jump and wall-slide physics (#112/839)
 - Pass 183: Verified and documented 5 Major Boss multi-phase combat (#113/839)
+- Pass 184: Verified and documented 10 World Guardian mini-bosses (#114/839)
