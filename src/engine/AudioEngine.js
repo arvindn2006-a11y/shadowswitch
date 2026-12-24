@@ -121,12 +121,14 @@ export class AudioEngine {
   }
 
   playJump() {
-    this.playTone({ freq: 210, endFreq: 490, type: 'sine', duration: 0.16, gain: 0.18 });
+    const jitter = 0.96 + Math.random() * 0.08;
+    this.playTone({ freq: 210 * jitter, endFreq: 490 * jitter, type: 'sine', duration: 0.16, gain: 0.18 });
   }
 
   playLand() {
-    this.playNoise(0.08, 0.14, 260);
-    this.playTone({ freq: 110, endFreq: 55, type: 'triangle', duration: 0.09, gain: 0.12 });
+    const jitter = 0.94 + Math.random() * 0.12;
+    this.playNoise(0.08, 0.14, 260 * jitter);
+    this.playTone({ freq: 110 * jitter, endFreq: 55, type: 'triangle', duration: 0.09, gain: 0.12 });
   }
 
   playShadowMove() {
