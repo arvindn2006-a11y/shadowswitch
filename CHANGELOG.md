@@ -147,3 +147,4 @@
 - Pass 215: Verified and documented post-switch grace invulnerability (#145/839)
 - Pass 216: Verified and documented shadow echo afterimage trail (#146/839)
 - Pass 217: Verified and documented phase mastery warning-tile refund (#147/839)
+- Pass 218: Verified and documented 2D raycasted spotlight occlusion (#148/839)
