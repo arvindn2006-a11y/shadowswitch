@@ -365,3 +365,4 @@
 - Pass 433: Verified and documented moving platform vertical carry stability (#363/839)
 - Pass 434: Verified and documented door overlap safe ejection logic (#364/839)
 - Pass 435: Verified and documented edge-triggered light switch debounce (#365/839)
+- Pass 436: Verified and documented anchor shadow abyss recovery (#366/839)
