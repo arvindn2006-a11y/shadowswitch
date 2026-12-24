@@ -343,3 +343,4 @@
 - Pass 411: Verified and documented pushable monolith pressure plate sync (#341/839)
 - Pass 412: Verified and documented 15-world progression registry (#342/839)
 - Pass 413: Verified and documented 150-level deterministic trial builder (#343/839)
+- Pass 414: Verified and documented pulsing and switchable laser hazards (#344/839)
