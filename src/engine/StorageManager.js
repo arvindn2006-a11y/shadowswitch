@@ -192,6 +192,38 @@ export class StorageManager {
     return Math.round((this.getCompletedCount() / this.levelCount) * 100);
   }
 
+  getLifetimeStats() {
+    let totalScore = 0;
+    let totalTime = 0;
+    let totalCrystals = 0;
+    let completedLevels = 0;
+    for (let id = 1; id <= this.levelCount; id++) {
+      const rec = this.data.levels[id];
+      if (rec?.completed) {
+        completedLevels++;
+        totalScore += rec.bestScore || 0;
+        totalTime += rec.bestTime || 0;
+        totalCrystals += rec.bestCrystals || 0;
+      }
+    }
+    const worldRewardsCount = Object.keys(this.data.worldRewards || {}).length;
+    const achievementsCount = Object.keys(this.data.achievements || {}).length;
+    const skillsCount = Object.keys(this.data.skills || {}).length;
+    return {
+      completedLevels,
+      totalLevels: this.levelCount,
+      progressPercent: this.getOverallProgressPercent(),
+      totalScore,
+      totalTime,
+      totalCrystals,
+      worldRewardsCount,
+      achievementsCount,
+      skillsCount,
+      xp: this.data.xp || 0,
+      endlessBest: this.data.endlessBest || 0
+    };
+  }
+
   getLevelRecord(levelId) {
     return this.data.levels[levelId] || { ...DEFAULT_LEVEL_RECORD };
   }

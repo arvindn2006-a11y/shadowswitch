@@ -147,6 +147,7 @@
             <button id="btn-level-select" class="btn btn-secondary">CAMPAIGN &amp; WORLDS</button>
             <button id="btn-modes" class="btn btn-secondary">GAME MODES &amp; SKILLS</button>
             <button id="btn-achievements" class="btn btn-secondary">ACHIEVEMENTS &amp; ARTIFACTS</button>
+            <button id="btn-results" class="btn btn-secondary">RESULTS DASHBOARD</button>
             <button id="btn-how-to-play" class="btn btn-secondary">HOW TO PLAY</button>
             <button id="btn-settings" class="btn btn-secondary">SETTINGS</button>
             <button id="btn-credits" class="btn btn-secondary">CREDITS</button>
@@ -240,6 +241,20 @@
               <div id="artifacts-inventory-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
             </div>
           </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Dashboard -->
+      <div id="screen-results" class="screen screen-modal">
+        <div class="modal-card modal-wide">
+          <div class="modal-header">
+            <h2>RESULTS DASHBOARD</h2>
+            <button class="btn-close" data-back="menu">✕</button>
+          </div>
+          <div id="results-stats-grid" class="stats-grid stats-grid-3"></div>
           <div class="modal-footer">
             <button class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
           </div>

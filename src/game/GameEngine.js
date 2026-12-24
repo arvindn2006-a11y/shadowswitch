@@ -203,6 +203,12 @@ export class GameEngine {
       this.showScreen('screen-achievements');
     });
 
+    onClick('btn-results', () => {
+      this.renderResultsDashboard();
+      this.state = 'RESULTS';
+      this.showScreen('screen-results');
+    });
+
     onClick('btn-level-select', () => {
       this.renderLevelCards();
       this.state = 'LEVELS';
@@ -491,6 +497,26 @@ export class GameEngine {
       const action = btn.dataset.bind;
       if (action && kb[action]) btn.textContent = kb[action];
     });
+  }
+
+  renderResultsDashboard() {
+    const grid = document.getElementById('results-stats-grid');
+    if (!grid) return;
+    const st = this.storage.getLifetimeStats();
+    const cells = [
+      ['LEVELS CLEARED', `${st.completedLevels}/${st.totalLevels} (${st.progressPercent}%)`],
+      ['LIFETIME SCORE', `${st.totalScore}`],
+      ['TOTAL BEST TIME', this.formatTime(st.totalTime)],
+      ['CRYSTALS FOUND', `${st.totalCrystals}`],
+      ['WORLD ARTIFACTS', `${st.worldRewardsCount}/15`],
+      ['ACHIEVEMENTS', `${st.achievementsCount}/${ACHIEVEMENTS.length}`],
+      ['SHADOW XP', `${st.xp}`],
+      ['SKILLS UNLOCKED', `${st.skillsCount}/4`],
+      ['ENDLESS BEST', `${st.endlessBest}`]
+    ];
+    grid.innerHTML = cells
+      .map(([label, val]) => `<div class="stat-box"><span>${label}</span><strong class="mono">${val}</strong></div>`)
+      .join('');
   }
 
   renderAchievementsDashboard() {
