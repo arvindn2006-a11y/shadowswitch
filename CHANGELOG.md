@@ -431,3 +431,4 @@
 - Pass 499: Verified and documented campaign per-level run aggregation (#429/839)
 - Pass 500: Verified and documented checkpoint state restoration sync (#430/839)
 - Pass 501: Verified and documented energy soft-lock passive regeneration (#431/839)
+- Pass 502: Verified and documented responsive virtual viewport scaling (#432/839)
