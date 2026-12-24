@@ -52,3 +52,4 @@
 - Pass 120: Verified and documented Shadow Split duplicate anchor (#50/839)
 - Pass 121: Verified and documented Shadow Rift paired spatial portals (#51/839)
 - Pass 122: Verified and documented double-jump and wall-slide physics (#52/839)
+- Pass 123: Verified and documented 5 Major Boss multi-phase combat (#53/839)
