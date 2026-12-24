@@ -70,9 +70,6 @@ export class GameEngine {
         this.audio.resume();
       }
     });
-    if (screenId === 'screen-menu') {
-      this.updateLevelSummaryUI();
-    }
     this.updateTouchVisibility();
     this.showScreen(null);
     window.addEventListener(
@@ -131,9 +128,6 @@ export class GameEngine {
     this.canvas.width = Math.floor(this.viewW * dpr);
     this.canvas.height = Math.floor(this.viewH * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (screenId === 'screen-menu') {
-      this.updateLevelSummaryUI();
-    }
     this.updateTouchVisibility();
   }
 
