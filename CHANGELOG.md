@@ -311,3 +311,4 @@
 - Pass 379: Verified and documented campaign per-level run aggregation (#309/839)
 - Pass 380: Verified and documented checkpoint state restoration sync (#310/839)
 - Pass 381: Verified and documented energy soft-lock passive regeneration (#311/839)
+- Pass 382: Verified and documented responsive virtual viewport scaling (#312/839)
