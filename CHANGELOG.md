@@ -345,3 +345,4 @@
 - Pass 413: Verified and documented 150-level deterministic trial builder (#343/839)
 - Pass 414: Verified and documented pulsing and switchable laser hazards (#344/839)
 - Pass 415: Verified and documented World Completion Reward tracking (#345/839)
+- Pass 416: Verified and documented legacy v1 save-data migration (#346/839)
