@@ -137,3 +137,4 @@
 - Pass 205: Verified and documented compact mobile HUD responsiveness (#135/839)
 - Pass 206: Verified and documented shadow target cycle button UX (#136/839)
 - Pass 207: Verified and documented upward ledge corner-correction tolerance (#137/839)
+- Pass 208: Verified and documented adaptive keyboard and touch hints (#138/839)
