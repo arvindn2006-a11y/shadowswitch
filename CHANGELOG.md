@@ -253,3 +253,4 @@
 - Pass 321: Verified and documented energy soft-lock passive regeneration (#251/839)
 - Pass 322: Verified and documented responsive virtual viewport scaling (#252/839)
 - Pass 323: Verified and documented camera look-ahead and switch snap (#253/839)
+- Pass 324: Verified and documented mobile safe-area inset layout (#254/839)
