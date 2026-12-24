@@ -337,3 +337,4 @@
 - Pass 405: Verified and documented tab visibility auto-pause and mute (#335/839)
 - Pass 406: Verified and documented crystal streak pitch escalation (#336/839)
 - Pass 407: Verified and documented mobile haptic feedback integration (#337/839)
+- Pass 408: Verified and documented exit portal swirl-in pull transition (#338/839)
