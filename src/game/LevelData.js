@@ -683,7 +683,134 @@ export function createLevel(levelId) {
     };
   }
 
-  if (levelId >= 7) {
+  if (levelId === 7) {
+    // LEVEL 7 — HANDCRAFTED SIGNATURE: THE MONOLITH BRIDGE
+    return {
+      ...meta,
+      width: 1920,
+      height: 700,
+      ambientDarkness: 0.48,
+      maxEnergy: 100,
+      switchCost: 20,
+      switchRange: 500,
+      switchCooldown: 0.6,
+      objective: 'Push the Monolith onto the Plate and Shadow Switch across the Bridge',
+      spawn: { x: 65, y: 470 },
+      platforms: [
+        new Platform({ x: 0, y: 530, w: 460, h: 170 }),
+        new Platform({ type: 'crumbling', x: 520, y: 490, w: 110, h: 22 }),
+        new Platform({ x: 690, y: 470, w: 340, h: 230 }),
+        new Platform({ x: 1270, y: 430, w: 320, h: 270 }),
+        new Platform({ x: 1640, y: 370, w: 280, h: 330 })
+      ],
+      doors: [
+        new MechanicalDoor({ id: 'd7_gate', x: 1300, y: 334, w: 26, h: 96, triggerIds: ['p7_mono'], requireAll: true })
+      ],
+      plates: [
+        new PressurePlate({ id: 'p7_mono', x: 350, y: 520, w: 50 })
+      ],
+      switches: [
+        new LightSwitch({ id: 'sw7_exit', x: 1520, y: 396, targetIds: [] })
+      ],
+      lights: [
+        new LightSource({ id: 'l7_1', x: 240, y: 330, radius: 280, type: 'ambient' }),
+        new LightSource({ id: 'l7_2', x: 1450, y: 260, radius: 300, type: 'ambient' })
+      ],
+      shadows: [
+        new ShadowTarget(1365, 386, { id: 's7_bridge', isPrimary: true, mode: 'anchor' }),
+        new ShadowTarget(1690, 326, { id: 's7_summit', isPrimary: false, mode: 'anchor' })
+      ],
+      blocks: [
+        new PushBlock({ x: 220, y: 496, w: 34, h: 34 })
+      ],
+      barriers: [],
+      hazards: [
+        new Hazard({ type: 'spikes', x: 820, y: 452, w: 50, h: 18 })
+      ],
+      enemies: [],
+      crystals: [
+        new Crystal({ x: 170, y: 485 }),
+        new Crystal({ x: 565, y: 440 }),
+        new Crystal({ x: 1430, y: 385 })
+      ],
+      energyOrbs: [
+        new EnergyOrb({ x: 960, y: 425, amount: 45 }),
+        new EnergyOrb({ x: 1380, y: 385, amount: 45 })
+      ],
+      checkpoints: [
+        new Checkpoint({ x: 710, y: 428 })
+      ],
+      exit: new ExitPortal({ x: 1805, y: 302, requiredTriggers: ['sw7_exit'] }),
+      hints: [
+        { x: 260, y: 440, text: 'Push the Monolith right onto the Pressure Plate!', touchText: 'Push Monolith onto the Plate!' }
+      ]
+    };
+  }
+
+  if (levelId === 8) {
+    // LEVEL 8 — HANDCRAFTED SIGNATURE: THE TWIN CONDUIT
+    return {
+      ...meta,
+      width: 1960,
+      height: 700,
+      ambientDarkness: 0.5,
+      maxEnergy: 100,
+      switchCost: 20,
+      switchRange: 500,
+      switchCooldown: 0.6,
+      objective: 'Disable the Crimson Laser Grid and unite Twin Shadows',
+      spawn: { x: 65, y: 480 },
+      platforms: [
+        new Platform({ x: 0, y: 540, w: 390, h: 160 }),
+        new Platform({ x: 470, y: 500, w: 340, h: 200 }),
+        new Platform({ type: 'moving', x: 860, y: 480, endX: 1030, endY: 430, w: 110, h: 22, speed: 1.3 }),
+        new Platform({ x: 1180, y: 430, w: 360, h: 270 }),
+        new Platform({ x: 1600, y: 390, w: 360, h: 310 })
+      ],
+      doors: [],
+      plates: [],
+      switches: [
+        new LightSwitch({ id: 'sw8_laser', x: 310, y: 506, targetIds: [] }),
+        new LightSwitch({ id: 'sw8_exit', x: 1470, y: 396, targetIds: [] })
+      ],
+      lights: [
+        new LightSource({ id: 'l8_1', x: 220, y: 350, radius: 280, type: 'ambient' }),
+        new LightSource({ id: 'l8_2', x: 1360, y: 240, radius: 320, type: 'ambient' })
+      ],
+      shadows: [
+        new ShadowTarget(530, 456, { id: 's8_1', isPrimary: true, mode: 'anchor' }),
+        new ShadowTarget(1250, 386, { id: 's8_2', isPrimary: false, mode: 'anchor' })
+      ],
+      blocks: [],
+      barriers: [],
+      hazards: [
+        new Hazard({ type: 'laser', x: 650, y: 404, w: 14, h: 96, cycleOn: 1.5, cycleOff: 1.6, toggleById: 'sw8_laser' }),
+        new Hazard({ type: 'spikes', x: 1360, y: 412, w: 48, h: 18 })
+      ],
+      enemies: [
+        new Enemy({ x: 1680, y: 352, minX: 1630, maxX: 1790, speed: 88, archetype: 'patrol' })
+      ],
+      crystals: [
+        new Crystal({ x: 200, y: 495 }),
+        new Crystal({ x: 740, y: 455 }),
+        new Crystal({ x: 940, y: 380 }),
+        new Crystal({ x: 1660, y: 345 })
+      ],
+      energyOrbs: [
+        new EnergyOrb({ x: 490, y: 455, amount: 45 }),
+        new EnergyOrb({ x: 1210, y: 385, amount: 45 })
+      ],
+      checkpoints: [
+        new Checkpoint({ x: 1200, y: 388 })
+      ],
+      exit: new ExitPortal({ x: 1845, y: 322, requiredTriggers: ['sw8_exit'] }),
+      hints: [
+        { x: 310, y: 450, text: 'Toggle the Switch to disable the Laser Grid!', touchText: 'Hit the Switch to disable the Laser!' }
+      ]
+    };
+  }
+
+  if (levelId >= 9) {
     return buildGeneratedLevel(levelId, meta);
   }
 
