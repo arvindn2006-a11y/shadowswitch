@@ -391,7 +391,7 @@ export class Hazard {
         h: this.radius * 1.44
       };
     }
-    return { x: this.x + 4, y: this.y + 4, w: this.w - 8, h: this.h - 4 };
+    return { x: this.x + 5, y: this.y + 6, w: Math.max(4, this.w - 10), h: Math.max(4, this.h - 6) };
   }
 }
 
