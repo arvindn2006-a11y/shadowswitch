@@ -241,3 +241,4 @@
 - Pass 309: Verified and documented Challenge Mode Presets and Gravity Zones (#239/839)
 - Pass 310: Verified and documented automated Node unit test suite coverage (#240/839)
 - Pass 311: Verified and documented swept vertical AABB collision guard (#241/839)
+- Pass 312: Verified and documented moving platform horizontal carry sync (#242/839)
