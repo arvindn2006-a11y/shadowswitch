@@ -281,3 +281,4 @@
 - Pass 349: Verified and documented crumbling platform collapse cycle (#279/839)
 - Pass 350: Verified and documented phase barrier role-based collision (#280/839)
 - Pass 351: Verified and documented pushable monolith pressure plate sync (#281/839)
+- Pass 352: Verified and documented 15-world progression registry (#282/839)
