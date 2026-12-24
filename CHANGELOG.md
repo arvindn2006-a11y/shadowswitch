@@ -297,3 +297,4 @@
 - Pass 365: Verified and documented 5-Act narrative and 3 Endings (#295/839)
 - Pass 366: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#296/839)
 - Pass 367: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#297/839)
+- Pass 368: Verified and documented Boss Intro Overlay and Results Dashboard (#298/839)
