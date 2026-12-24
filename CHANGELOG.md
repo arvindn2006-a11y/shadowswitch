@@ -125,3 +125,4 @@
 - Pass 193: Verified and documented moving platform vertical carry stability (#123/839)
 - Pass 194: Verified and documented door overlap safe ejection logic (#124/839)
 - Pass 195: Verified and documented edge-triggered light switch debounce (#125/839)
+- Pass 196: Verified and documented anchor shadow abyss recovery (#126/839)
