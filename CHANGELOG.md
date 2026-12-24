@@ -269,3 +269,4 @@
 - Pass 337: Verified and documented phase mastery warning-tile refund (#267/839)
 - Pass 338: Verified and documented 2D raycasted spotlight occlusion (#268/839)
 - Pass 339: Verified and documented obsidian and crimson palette harmony (#269/839)
+- Pass 340: Verified and documented procedural stone masonry seams (#270/839)
