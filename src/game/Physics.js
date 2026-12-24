@@ -248,7 +248,8 @@ export function isPositionSafeForEntity(x, y, w, h, level) {
   }
 
   for (const haz of level.hazards) {
-    if (aabbOverlap(box, haz.getHitbox ? haz.getHitbox() : haz)) {
+    const hb = haz.getHitbox ? haz.getHitbox() : haz;
+    if (hb && aabbOverlap(box, hb)) {
       return { safe: false, reason: 'Blocked by deadly hazard' };
     }
   }

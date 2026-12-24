@@ -1027,8 +1027,9 @@ export class GameEngine {
 
     // Hazards & Enemies
     for (const haz of this.level.hazards) {
-      haz.update(dt);
-      if (aabbOverlap(this.player, haz.getHitbox())) {
+      haz.update(dt, triggerStates);
+      const hb = haz.getHitbox ? haz.getHitbox() : haz;
+      if (hb && aabbOverlap(this.player, hb)) {
         const dir = Math.sign(this.player.x - haz.x) || -1;
         if (this.player.triggerDamage(dir)) {
           this.audio.playDamage();

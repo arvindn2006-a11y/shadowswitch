@@ -337,7 +337,7 @@ export class LightSource {
 
 export class Hazard {
   constructor(cfg) {
-    this.type = cfg.type || 'spikes'; // 'spikes' | 'blade'
+    this.type = cfg.type || 'spikes'; // 'spikes' | 'blade' | 'laser'
     this.x = cfg.x;
     this.y = cfg.y;
     this.w = cfg.w ?? 48;
@@ -350,18 +350,39 @@ export class Hazard {
     this.speed = cfg.speed ?? 2;
     this.angle = 0;
     this.time = cfg.phase ?? 0;
+    this.cycleOn = cfg.cycleOn ?? 1.8;
+    this.cycleOff = cfg.cycleOff ?? 1.6;
+    this.toggleById = cfg.toggleById || null;
+    this.active = true;
+    this.warning = false;
   }
 
-  update(dt) {
+  update(dt, triggerStates = null) {
     this.time += dt;
     this.angle += dt * 5.5;
     if (this.type === 'blade') {
       this.x = this.baseX + Math.sin(this.time * this.speed) * this.moveX;
       this.y = this.baseY + Math.cos(this.time * this.speed) * this.moveY;
+    } else if (this.type === 'laser') {
+      if (this.toggleById && triggerStates && triggerStates[this.toggleById]) {
+        this.active = false;
+        this.warning = false;
+      } else if (this.cycleOff > 0) {
+        const total = this.cycleOn + this.cycleOff;
+        const t = this.time % total;
+        this.active = t < this.cycleOn;
+        this.warning = !this.active && t > total - 0.45;
+      } else {
+        this.active = true;
+        this.warning = false;
+      }
     }
   }
 
   getHitbox() {
+    if (this.type === 'laser') {
+      return this.active ? { x: this.x, y: this.y, w: this.w, h: this.h } : null;
+    }
     if (this.type === 'blade') {
       return {
         x: this.x - this.radius * 0.72,

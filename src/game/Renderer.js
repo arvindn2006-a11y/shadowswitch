@@ -154,7 +154,7 @@ export class Renderer {
       ctx.lineWidth = 2;
       for (const haz of level.hazards) {
         const hb = haz.getHitbox ? haz.getHitbox() : haz;
-        ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
+        if (hb) ctx.strokeRect(hb.x, hb.y, hb.w, hb.h);
       }
       ctx.restore();
     }
@@ -490,6 +490,26 @@ export class Renderer {
 
   drawHazard(ctx, haz) {
     ctx.save();
+    if (haz.type === 'laser') {
+      if (haz.active) {
+        ctx.fillStyle = '#ff3d5a';
+        ctx.shadowColor = '#e5132b';
+        ctx.shadowBlur = 14;
+        ctx.fillRect(haz.x, haz.y, haz.w, haz.h);
+        ctx.fillStyle = '#ffd6dc';
+        if (haz.w >= haz.h) {
+          ctx.fillRect(haz.x, haz.y + haz.h * 0.3, haz.w, Math.max(2, haz.h * 0.4));
+        } else {
+          ctx.fillRect(haz.x + haz.w * 0.3, haz.y, Math.max(2, haz.w * 0.4), haz.h);
+        }
+      } else if (haz.warning) {
+        ctx.strokeStyle = 'rgba(255, 61, 90, 0.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(haz.x, haz.y, haz.w, haz.h);
+      }
+      ctx.restore();
+      return;
+    }
     if (haz.type === 'blade') {
       ctx.translate(haz.x, haz.y);
       ctx.rotate(haz.angle);
