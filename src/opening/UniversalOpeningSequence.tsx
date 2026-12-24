@@ -2,20 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotionPref } from './useMedia';
 import { EASE, Magnetic, Particles } from './fx';
+import { ZeroMercyLogo } from './ZeroMercyLogo';
 
 /**
  * UniversalOpeningSequence — Shadow Switch
- * Preserves the exact ARVIND PORTFOLIO OpeningSequence.tsx timeline,
- * typography, easing, portrait, tagline, Magnetic PLAY button, and SKIP INTRO,
- * layered over a dark-fantasy Shadow Switch light-vs-shadow atmosphere.
+ * Cinematic Zero Mercy Creation studio reveal followed by the Shadow Switch
+ * title, tagline, Magnetic PLAY button, and SKIP INTRO.
  */
 const TIMELINE = [
-  { at: 300, beat: 1 }, // studio card
-  { at: 1900, beat: 2 }, // title
-  { at: 2700, beat: 3 }, // atmospheric light-vs-shadow beat
-  { at: 3400, beat: 4 }, // portrait
-  { at: 4300, beat: 5 }, // tagline
-  { at: 5000, beat: 6 }, // play button
+  { at: 150, beat: 1 },  // studio emblem
+  { at: 700, beat: 2 },  // ZERO MERCY
+  { at: 1200, beat: 3 }, // CREATION + light sweep
+  { at: 2250, beat: 4 }, // transition to SHADOW SWITCH title
+  { at: 3000, beat: 5 }, // tagline
+  { at: 3600, beat: 6 }, // play button
 ];
 
 const GAME_TAGLINE = [
@@ -142,40 +142,36 @@ export default function UniversalOpeningSequence({
         transition={{ duration: 1.4 }}
       />
 
-      {/* studio card */}
+      {/* Studio reveal: ZERO MERCY CREATION */}
       <AnimatePresence>
-        {beat === 1 && (
+        {beat >= 1 && beat < 4 && (
           <motion.div
-            key="studio"
-            className="absolute inset-0 z-10 flex items-center justify-center"
+            key="studio-reveal"
+            className="absolute inset-0 z-20 flex items-center justify-center px-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)' }}
-            transition={{ duration: 0.6 }}
+            exit={{ opacity: 0, scale: 1.04, filter: 'blur(8px)' }}
+            transition={{ duration: 0.55, ease: EASE }}
           >
-            <motion.p
-              className="font-sans text-xs font-semibold text-mist sm:text-sm"
-              initial={{ letterSpacing: '0.2em', opacity: 0 }}
-              animate={{ letterSpacing: '0.6em', opacity: 1 }}
-              transition={{ duration: 1.6, ease: EASE }}
-            >
-              A ZERO MERCY CREATION
-            </motion.p>
+            <ZeroMercyLogo
+              phase={beat >= 3 ? 'full' : beat >= 2 ? 'title' : 'emblem'}
+              reduced={reduced}
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Zero Mercy studio emblem */}
+      {/* Subtle watermark emblem behind title */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-0 mx-auto flex max-w-[780px] items-center justify-center px-6 pt-10"
-        initial={{ opacity: 0, scale: 1.12, filter: 'blur(18px) brightness(0.3)' }}
-        animate={beat >= 4 ? { opacity: 0.92, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
-        transition={{ duration: 1.6, ease: EASE }}
+        initial={{ opacity: 0, scale: 1.08 }}
+        animate={beat >= 4 ? { opacity: 0.14, scale: 1 } : { opacity: 0 }}
+        transition={{ duration: 1.2, ease: EASE }}
       >
         <img
-          src="/assets/zero-mercy-logo.png"
+          src="/assets/zero-mercy-emblem.svg"
           alt="Zero Mercy Creation"
-          className="max-h-[42vh] w-auto object-contain drop-shadow-[0_12px_45px_rgba(229,19,43,0.35)]"
+          className="max-h-[40vh] w-auto object-contain"
         />
       </motion.div>
       <div
@@ -188,19 +184,19 @@ export default function UniversalOpeningSequence({
         <motion.h1
           className="font-display leading-[0.82] text-bone drop-shadow-[0_8px_40px_rgba(0,0,0,0.8)]"
           style={{ fontSize: 'clamp(4.6rem, 20vw, 15rem)' }}
-          initial={{ opacity: 0, scale: 1.3, filter: 'blur(20px)', letterSpacing: '0.5em' }}
+          initial={{ opacity: 0, scale: 1.24, filter: 'blur(16px)', letterSpacing: '0.4em' }}
           animate={
-            beat >= 2
+            beat >= 4
               ? {
                   opacity: 1,
                   scale: 1,
                   filter: 'blur(0px)',
                   letterSpacing: '0.04em',
-                  y: beat >= 4 ? '-30vh' : 0,
+                  y: '-6vh',
                 }
               : {}
           }
-          transition={{ duration: 1.3, ease: EASE }}
+          transition={{ duration: 1.0, ease: EASE }}
         >
           {gameTitle}
         </motion.h1>

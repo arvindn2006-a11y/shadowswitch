@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <linearGradient id="zmSilver" x1="36" y1="24" x2="204" y2="216" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f4f1ec" />
+      <stop offset="48%" stop-color="#bfc7d5" />
+      <stop offset="100%" stop-color="#6e7787" />
+    </linearGradient>
+    <linearGradient id="zmCrimson" x1="60" y1="40" x2="180" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff3d5a" />
+      <stop offset="55%" stop-color="#e5132b" />
+      <stop offset="100%" stop-color="#850918" />
+    </linearGradient>
+  </defs>
+  <!-- Outer precision eclipse ring -->
+  <circle cx="120" cy="120" r="88" stroke="url(#zmSilver)" stroke-width="2.5" stroke-opacity="0.88" />
+  <!-- Crimson solar eclipse arc -->
+  <path d="M 120 24 A 96 96 0 0 1 206 162" stroke="url(#zmCrimson)" stroke-width="4" stroke-linecap="round" />
+  <!-- Geometric obsidian eclipse core -->
+  <circle cx="114" cy="120" r="58" fill="#07070a" stroke="url(#zmSilver)" stroke-width="1.5" stroke-opacity="0.55" />
+  <!-- Precision Z-axis / Crescent Shadow Monogram -->
+  <path d="M 76 84 H 158 L 84 156 H 164" stroke="url(#zmSilver)" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter" />
+  <path d="M 148 74 L 166 74 L 92 166 L 74 166" stroke="url(#zmCrimson)" stroke-width="2.5" stroke-linecap="square" />
+  <!-- Cardinal calibration ticks -->
+  <line x1="120" y1="16" x2="120" y2="28" stroke="url(#zmSilver)" stroke-width="2" />
+  <line x1="120" y1="212" x2="120" y2="224" stroke="url(#zmSilver)" stroke-width="2" />
+  <line x1="16" y1="120" x2="28" y2="120" stroke="url(#zmSilver)" stroke-width="2" />
+  <line x1="212" y1="120" x2="224" y2="120" stroke="url(#zmSilver)" stroke-width="2" />
+</svg>
