@@ -441,3 +441,4 @@
 - Pass 509: Verified and documented fullscreen toggle graceful fallback (#439/839)
 - Pass 510: Verified and documented mirror shadow symmetry movement (#440/839)
 - Pass 511: Verified and documented switch trajectory arc preview (#441/839)
+- Pass 512: Verified and documented destination ghost silhouette render (#442/839)
