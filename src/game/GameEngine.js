@@ -592,6 +592,9 @@ export class GameEngine {
         btn.addEventListener('click', () => {
           if (this.storage.buySkill(sk.id, sk.cost)) {
             this.audio.playCheckpoint();
+            if (Object.keys(this.storage.data.skills || {}).length >= SKILL_TREE.length) {
+              this.storage.unlockAchievement('skill_master');
+            }
             this.renderModesAndSkills();
           }
         });
@@ -1123,6 +1126,7 @@ export class GameEngine {
       this.spawnPopup(this.boss.x + this.boss.w / 2, this.boss.y - 12, 'SHIELD SHATTERED!', '#ff9eb0');
       if (this.boss.defeated) {
         this.score += 500;
+        this.storage.unlockAchievement('boss_slayer');
         this.showToast(`${this.boss.name} Defeated! +500`, 2.6);
       }
     }
@@ -1197,6 +1201,9 @@ export class GameEngine {
 
     if (this.activeMode === 'endless') {
       this.endlessStreak++;
+      if (this.endlessStreak >= 5) {
+        this.storage.unlockAchievement('endless_survivor');
+      }
       if (this.endlessStreak > (this.storage.data.endlessBest || 0)) {
         this.storage.data.endlessBest = this.endlessStreak;
         this.storage.save();
@@ -1252,6 +1259,12 @@ export class GameEngine {
     }
     if (isFinalLevel(this.currentLevelId)) {
       this.storage.unlockAchievement('fortress_conqueror');
+    }
+    if (completionInfo?.worldJustCompleted) {
+      this.storage.unlockAchievement('world_conqueror');
+    }
+    if (this.activeMode === 'challenge') {
+      this.storage.unlockAchievement('challenge_victor');
     }
 
     this.campaignRuns[this.currentLevelId] = {

@@ -8,7 +8,12 @@ export const ACHIEVEMENTS = [
   { id: 'crystal_hunter', name: 'Crystal Seeker', desc: 'Collect every crystal in a trial' },
   { id: 'untouchable', name: 'Untouchable', desc: 'Complete a trial with full health' },
   { id: 'speedrunner', name: 'Swift Phantom', desc: 'Clear a trial in under 45 seconds' },
-  { id: 'fortress_conqueror', name: 'Master of Shadows', desc: 'Complete the final trial' }
+  { id: 'fortress_conqueror', name: 'Master of Shadows', desc: 'Complete the final trial' },
+  { id: 'boss_slayer', name: 'Guardian Bane', desc: 'Defeat a World Guardian or Major Boss' },
+  { id: 'world_conqueror', name: 'World Conqueror', desc: 'Clear all 10 trials in any World' },
+  { id: 'skill_master', name: 'Shadow Adept', desc: 'Unlock all 4 Shadow Skill Tree upgrades' },
+  { id: 'endless_survivor', name: 'Endless Wanderer', desc: 'Reach a streak of 5 in Endless Shadow' },
+  { id: 'challenge_victor', name: 'Iron Challenger', desc: 'Complete a trial with a Challenge Preset' }
 ];
 
 const DEFAULT_LEVEL_RECORD = {
