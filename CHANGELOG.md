@@ -259,3 +259,4 @@
 - Pass 327: Verified and documented upward ledge corner-correction tolerance (#257/839)
 - Pass 328: Verified and documented adaptive keyboard and touch hints (#258/839)
 - Pass 329: Verified and documented fullscreen toggle graceful fallback (#259/839)
+- Pass 330: Verified and documented mirror shadow symmetry movement (#260/839)
