@@ -228,3 +228,4 @@
 - Pass 296: Verified and documented legacy v1 save-data migration (#226/839)
 - Pass 297: Verified and documented ZERO MERCY CREATION eclipse emblem (#227/839)
 - Pass 298: Verified and documented Shadow Echo movement replay buffer (#228/839)
+- Pass 299: Verified and documented Shadow Possession enemy pacification (#229/839)
