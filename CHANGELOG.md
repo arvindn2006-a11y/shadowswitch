@@ -270,3 +270,4 @@
 - Pass 338: Verified and documented 2D raycasted spotlight occlusion (#268/839)
 - Pass 339: Verified and documented obsidian and crimson palette harmony (#269/839)
 - Pass 340: Verified and documented procedural stone masonry seams (#270/839)
+- Pass 341: Verified and documented theme parallax silhouette layers (#271/839)
