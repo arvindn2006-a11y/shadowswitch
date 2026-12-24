@@ -21,3 +21,4 @@
 - Pass 89: Verified and documented fullscreen toggle graceful fallback (#19/839)
 - Pass 90: Verified and documented mirror shadow symmetry movement (#20/839)
 - Pass 91: Verified and documented switch trajectory arc preview (#21/839)
+- Pass 92: Verified and documented destination ghost silhouette render (#22/839)
