@@ -446,3 +446,4 @@
 - Pass 514: Verified and documented mid-air swap momentum preservation (#444/839)
 - Pass 515: Verified and documented post-switch grace invulnerability (#445/839)
 - Pass 516: Verified and documented shadow echo afterimage trail (#446/839)
+- Pass 517: Verified and documented phase mastery warning-tile refund (#447/839)
