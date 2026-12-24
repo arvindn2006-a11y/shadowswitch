@@ -353,3 +353,4 @@
 - Pass 421: Verified and documented Shadow Rift paired spatial portals (#351/839)
 - Pass 422: Verified and documented double-jump and wall-slide physics (#352/839)
 - Pass 423: Verified and documented 5 Major Boss multi-phase combat (#353/839)
+- Pass 424: Verified and documented 10 World Guardian mini-bosses (#354/839)
