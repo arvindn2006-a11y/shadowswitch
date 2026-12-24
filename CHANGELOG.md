@@ -298,3 +298,4 @@
 - Pass 366: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#296/839)
 - Pass 367: Verified and documented Time Attack, Boss Rush, Daily, Survival, Endless modes (#297/839)
 - Pass 368: Verified and documented Boss Intro Overlay and Results Dashboard (#298/839)
+- Pass 369: Verified and documented Challenge Mode Presets and Gravity Zones (#299/839)
