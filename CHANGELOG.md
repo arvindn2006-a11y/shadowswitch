@@ -191,3 +191,4 @@
 - Pass 259: Verified and documented campaign per-level run aggregation (#189/839)
 - Pass 260: Verified and documented checkpoint state restoration sync (#190/839)
 - Pass 261: Verified and documented energy soft-lock passive regeneration (#191/839)
+- Pass 262: Verified and documented responsive virtual viewport scaling (#192/839)
