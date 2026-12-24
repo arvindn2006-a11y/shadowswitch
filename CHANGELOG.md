@@ -400,3 +400,4 @@
 - Pass 468: Verified and documented exit portal swirl-in pull transition (#398/839)
 - Pass 469: Verified and documented crumbling platform collapse cycle (#399/839)
 - Pass 470: Verified and documented phase barrier role-based collision (#400/839)
+- Pass 471: Verified and documented pushable monolith pressure plate sync (#401/839)
