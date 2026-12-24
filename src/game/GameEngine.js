@@ -10,7 +10,7 @@ import { WORLDS, LEVELS_PER_WORLD, getWorldForLevel, getWorldById } from './Worl
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 import { AbilitySystem } from './AbilitySystem.js';
 import { BossEntity, getBossConfigForLevel, MAJOR_BOSSES } from './BossSystem.js';
-import { ACTS, SKILL_TREE, COSMETICS, ENDINGS, getActForWorld, getDailyTrialLevelId } from './CampaignSystem.js';
+import { ACTS, SKILL_TREE, COSMETICS, ENDINGS, CHALLENGE_PRESETS, getActForWorld, getDailyTrialLevelId } from './CampaignSystem.js';
 
 export class GameEngine {
   constructor() {
@@ -25,7 +25,8 @@ export class GameEngine {
     this.renderer = new Renderer(this.lighting);
     this.abilities = new AbilitySystem();
     this.boss = null;
-    this.activeMode = 'story'; // 'story' | 'timeattack' | 'bossrush' | 'daily' | 'survival' | 'endless' | 'ngplus'
+    this.activeMode = 'story'; // 'story' | 'timeattack' | 'bossrush' | 'daily' | 'survival' | 'endless' | 'ngplus' | 'challenge'
+    this.activeChallenge = null;
     this.bossRushQueue = [30, 60, 90, 120, 150];
     this.bossRushIndex = 0;
     this.endlessStreak = 0;
@@ -562,6 +563,23 @@ export class GameEngine {
     const xpBadge = document.getElementById('modes-xp-badge');
     if (xpBadge) xpBadge.textContent = `XP: ${xp} • SP: ${sp}`;
 
+    const presetList = document.getElementById('challenge-presets-list');
+    if (presetList) {
+      presetList.innerHTML = '';
+      for (const ch of CHALLENGE_PRESETS) {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm btn-secondary';
+        btn.textContent = `${ch.name} — ${ch.desc}`;
+        btn.addEventListener('click', () => {
+          this.audio.unlock();
+          this.activeMode = 'challenge';
+          this.activeChallenge = ch;
+          this.startLevel(this.storage.data.unlockedLevel || 1, true);
+        });
+        presetList.appendChild(btn);
+      }
+    }
+
     const skillList = document.getElementById('skill-tree-list');
     if (skillList) {
       skillList.innerHTML = '';
@@ -808,8 +826,19 @@ export class GameEngine {
     this.level.switchCooldown *= this.storage.getCooldownMultiplier();
     this.level.switchCost = Math.round(this.level.switchCost * this.storage.getSkillCostMultiplier() * diffCostMult);
 
+    const ch = this.activeMode === 'challenge' ? this.activeChallenge : null;
+    if (ch?.energyMult) this.level.maxEnergy = Math.max(40, Math.round(this.level.maxEnergy * ch.energyMult));
+    if (ch?.cooldownMult) this.level.switchCooldown *= ch.cooldownMult;
+    if (ch?.noCheckpoints) this.level.checkpoints = [];
+    if (ch?.enemySpeedMult) {
+      for (const e of this.level.enemies) e.speed *= ch.enemySpeedMult;
+    }
+
     const cos = COSMETICS.find((c) => c.id === (this.storage.data.cosmetic || 'crimson')) || COSMETICS[0];
-    const maxHp = this.activeMode === 'survival' ? 1 : 3 + diffHpBonus + this.storage.getBonusHealth();
+    const maxHp =
+      this.activeMode === 'survival' || ch?.hp === 1
+        ? 1
+        : 3 + diffHpBonus + this.storage.getBonusHealth();
     this.player = new Player(this.level.spawn.x, this.level.spawn.y, {
       maxHealth: maxHp,
       scarfColor: cos.scarf,
@@ -1153,7 +1182,9 @@ export class GameEngine {
     this.audio.playVictory();
     const timeBonus = Math.max(0, Math.round((140 - this.levelTime) * 8));
     const energyBonus = Math.round(this.energy * 3);
-    const finalScore = this.score + timeBonus + energyBonus + 300;
+    const rawScore = this.score + timeBonus + energyBonus + 300;
+    const chMult = this.activeMode === 'challenge' && this.activeChallenge?.scoreMult ? this.activeChallenge.scoreMult : 1;
+    const finalScore = Math.round(rawScore * chMult);
     const accuracy =
       this.switchAttempts > 0 ? Math.round((this.switchSuccesses / this.switchAttempts) * 100) : 100;
 

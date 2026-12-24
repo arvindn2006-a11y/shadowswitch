@@ -62,6 +62,13 @@ export const ENDINGS = {
   }
 };
 
+export const CHALLENGE_PRESETS = [
+  { id: 'low_energy', name: 'Energy Famine', desc: '50% Max Energy • 1.25x Score', energyMult: 0.5, scoreMult: 1.25 },
+  { id: 'ironman', name: 'Ironman', desc: 'No Checkpoints • 1.35x Score', noCheckpoints: true, scoreMult: 1.35 },
+  { id: 'hyper_sentinels', name: 'Hyper Sentinels', desc: '1.45x Enemy Speed • 1.3x Score', enemySpeedMult: 1.45, scoreMult: 1.3 },
+  { id: 'glass_cannon', name: 'Glass Cannon', desc: '1 HP & Faster Switch • 1.5x Score', hp: 1, cooldownMult: 0.7, scoreMult: 1.5 }
+];
+
 export function getActForWorld(worldId) {
   return ACTS.find((a) => a.worlds.includes(worldId)) || ACTS[0];
 }
