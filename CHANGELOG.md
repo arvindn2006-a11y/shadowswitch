@@ -103,3 +103,4 @@
 - Pass 171: Verified and documented pushable monolith pressure plate sync (#101/839)
 - Pass 172: Verified and documented 15-world progression registry (#102/839)
 - Pass 173: Verified and documented 150-level deterministic trial builder (#103/839)
+- Pass 174: Verified and documented pulsing and switchable laser hazards (#104/839)
