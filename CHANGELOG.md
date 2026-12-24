@@ -294,3 +294,4 @@
 - Pass 362: Verified and documented double-jump and wall-slide physics (#292/839)
 - Pass 363: Verified and documented 5 Major Boss multi-phase combat (#293/839)
 - Pass 364: Verified and documented 10 World Guardian mini-bosses (#294/839)
+- Pass 365: Verified and documented 5-Act narrative and 3 Endings (#295/839)
