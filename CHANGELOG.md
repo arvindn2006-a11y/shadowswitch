@@ -106,3 +106,4 @@
 - Pass 174: Verified and documented pulsing and switchable laser hazards (#104/839)
 - Pass 175: Verified and documented World Completion Reward tracking (#105/839)
 - Pass 176: Verified and documented legacy v1 save-data migration (#106/839)
+- Pass 177: Verified and documented ZERO MERCY CREATION eclipse emblem (#107/839)
