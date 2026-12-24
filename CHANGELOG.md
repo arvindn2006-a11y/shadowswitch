@@ -109,3 +109,4 @@
 - Pass 177: Verified and documented ZERO MERCY CREATION eclipse emblem (#107/839)
 - Pass 178: Verified and documented Shadow Echo movement replay buffer (#108/839)
 - Pass 179: Verified and documented Shadow Possession enemy pacification (#109/839)
+- Pass 180: Verified and documented Shadow Split duplicate anchor (#110/839)
