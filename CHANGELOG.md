@@ -244,3 +244,4 @@
 - Pass 312: Verified and documented moving platform horizontal carry sync (#242/839)
 - Pass 313: Verified and documented moving platform vertical carry stability (#243/839)
 - Pass 314: Verified and documented door overlap safe ejection logic (#244/839)
+- Pass 315: Verified and documented edge-triggered light switch debounce (#245/839)
