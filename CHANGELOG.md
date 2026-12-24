@@ -445,3 +445,4 @@
 - Pass 513: Verified and documented invalid target world-space badge (#443/839)
 - Pass 514: Verified and documented mid-air swap momentum preservation (#444/839)
 - Pass 515: Verified and documented post-switch grace invulnerability (#445/839)
+- Pass 516: Verified and documented shadow echo afterimage trail (#446/839)
