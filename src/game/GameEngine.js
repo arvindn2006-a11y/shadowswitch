@@ -6,6 +6,7 @@ import { LightingSystem } from '../engine/LightingSystem.js';
 import { Player } from './Player.js';
 import { aabbOverlap, resolveDoorOverlap, isPositionSafeForEntity, resolveEntityPhysics } from './Physics.js';
 import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } from './LevelData.js';
+import { WORLDS, LEVELS_PER_WORLD, getWorldForLevel, getWorldById } from './WorldData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 
 export class GameEngine {
@@ -48,6 +49,7 @@ export class GameEngine {
     this.toastTimer = 0;
     this.lastInvalidFeedbackTime = 0;
     this.justUnlockedLevelId = null;
+    this.selectedWorldId = getWorldForLevel(this.storage.data.unlockedLevel || 1).id;
     this.lockMsgTimer = null;
     this.popups = [];
     this.shakeTrauma = 0;
@@ -391,13 +393,28 @@ export class GameEngine {
   updateLevelSummaryUI() {
     const total = getLevelCount();
     const completed = this.storage.getCompletedCount();
+    const pct = this.storage.getOverallProgressPercent();
+    const currentUnlocked = this.storage.data.unlockedLevel || 1;
+
     const menuEl = document.getElementById('menu-level-count');
     if (menuEl) {
-      menuEl.textContent = `LEVELS 1–${total}  •  ${completed}/${total} CLEARED`;
+      menuEl.textContent = `TOTAL LEVELS: ${total}  •  ${completed}/${total} (${pct}%)`;
     }
     const badgeEl = document.getElementById('levels-total-badge');
     if (badgeEl) {
-      badgeEl.textContent = `TOTAL LEVELS: ${total} (${completed}/${total} CLEARED)`;
+      badgeEl.textContent = `TOTAL LEVELS: ${total}`;
+    }
+    const progText = document.getElementById('levels-progress-text');
+    if (progText) {
+      progText.textContent = `${completed}/${total} Completed (${pct}%)`;
+    }
+    const curText = document.getElementById('levels-current-text');
+    if (curText) {
+      curText.textContent = `Current Unlocked: Level ${currentUnlocked}`;
+    }
+    const fillEl = document.getElementById('levels-overall-fill');
+    if (fillEl) {
+      fillEl.style.width = `${pct}%`;
     }
   }
 
@@ -415,13 +432,52 @@ export class GameEngine {
   renderLevelCards() {
     this.updateLevelSummaryUI();
     document.getElementById('levels-lock-msg')?.classList.add('hidden');
+
+    const worldGrid = document.getElementById('world-selector-grid');
+    if (worldGrid) {
+      worldGrid.innerHTML = '';
+      for (const w of WORLDS) {
+        const wp = this.storage.getWorldProgress(w.id);
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `world-tab ${wp.unlocked ? 'unlocked' : 'locked'} ${
+          w.id === this.selectedWorldId ? 'active' : ''
+        }`;
+        tab.innerHTML = `
+          <div class="world-tab-top">
+            <span>WORLD ${w.id}</span>
+            <span>${!wp.unlocked ? '🔒' : wp.rewardUnlocked ? '★' : ''}</span>
+          </div>
+          <div class="world-tab-name">${w.name}</div>
+          <div class="world-tab-pct">${wp.completed}/${wp.total} • ${wp.percent}%</div>
+        `;
+        tab.addEventListener('click', () => {
+          this.audio.unlock();
+          if (!wp.unlocked) {
+            this.audio.playSwitchInvalid();
+            this.showLockedLevelMessage(
+              `Complete all levels in World ${w.id - 1} to unlock World ${w.id}.`
+            );
+            return;
+          }
+          this.audio.playUiClick();
+          this.selectedWorldId = w.id;
+          this.renderLevelCards();
+        });
+        worldGrid.appendChild(tab);
+      }
+    }
+
     const grid = document.getElementById('level-cards-grid');
     if (!grid) return;
     grid.innerHTML = '';
 
     const currentFrontier = this.storage.data.unlockedLevel || 1;
+    const worldStart = (this.selectedWorldId - 1) * LEVELS_PER_WORLD + 1;
+    const worldEnd = Math.min(getLevelCount(), this.selectedWorldId * LEVELS_PER_WORLD);
+    const worldLevels = LEVEL_META.filter((m) => m.id >= worldStart && m.id <= worldEnd);
 
-    for (const meta of LEVEL_META) {
+    for (const meta of worldLevels) {
       const unlocked = this.storage.isLevelUnlocked(meta.id);
       const rec = this.storage.getLevelRecord(meta.id);
       const isCurrent = unlocked && meta.id === currentFrontier && !rec.completed;
@@ -821,7 +877,7 @@ export class GameEngine {
     else if (finalScore >= 700) rating = 'A';
 
     const prevUnlocked = this.storage.data.unlockedLevel;
-    this.storage.recordLevelCompletion(
+    const completionInfo = this.storage.recordLevelCompletion(
       this.currentLevelId,
       finalScore,
       this.levelTime,
@@ -832,6 +888,7 @@ export class GameEngine {
     );
     if (this.storage.data.unlockedLevel > prevUnlocked) {
       this.justUnlockedLevelId = this.storage.data.unlockedLevel;
+      this.selectedWorldId = getWorldForLevel(this.justUnlockedLevelId).id;
     }
     this.updateLevelSummaryUI();
 
@@ -901,6 +958,19 @@ export class GameEngine {
       document.getElementById('vic-time').textContent = this.formatTime(this.levelTime);
       document.getElementById('vic-energy').textContent = Math.round(this.energy);
       document.getElementById('vic-rating').textContent = rating;
+
+      const rewardEl = document.getElementById('victory-world-reward');
+      if (rewardEl) {
+        if (completionInfo?.worldJustCompleted || this.currentLevelId % LEVELS_PER_WORLD === 0) {
+          const world = getWorldById(completionInfo?.worldId || getWorldForLevel(this.currentLevelId).id);
+          document.getElementById('victory-reward-title').textContent = world.rewardTitle;
+          document.getElementById('victory-reward-desc').textContent = world.rewardDesc;
+          rewardEl.classList.remove('hidden');
+        } else {
+          rewardEl.classList.add('hidden');
+        }
+      }
+
       this.state = 'VICTORY';
       this.showScreen('screen-victory');
     }

@@ -123,10 +123,20 @@
           <div class="modal-header">
             <div class="modal-title-group">
               <h2>SELECT TRIAL</h2>
-              <span id="levels-total-badge" class="levels-total-badge">TOTAL LEVELS: 6</span>
+              <span id="levels-total-badge" class="levels-total-badge">TOTAL LEVELS: 150</span>
             </div>
             <button class="btn-close" data-back="menu">✕</button>
           </div>
+          <div class="levels-progress-bar-wrap">
+            <div class="levels-progress-meta">
+              <span id="levels-progress-text">0/150 Completed (0%)</span>
+              <span id="levels-current-text">Current Unlocked: Level 1</span>
+            </div>
+            <div class="levels-progress-track">
+              <div id="levels-overall-fill" class="levels-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="world-selector-grid" class="world-selector-grid"></div>
           <div id="levels-lock-msg" class="levels-lock-msg hidden" role="status"></div>
           <div id="level-cards-grid" class="level-cards-grid"></div>
           <div class="modal-footer">
@@ -282,6 +292,11 @@
           <div class="victory-header">
             <span class="victory-badge">TRIAL COMPLETE</span>
             <h2 id="victory-level-name">Level Complete</h2>
+          </div>
+          <div id="victory-world-reward" class="world-reward-banner hidden">
+            <span class="world-reward-tag">◈ WORLD COMPLETED — REWARD UNLOCKED ◈</span>
+            <strong id="victory-reward-title"></strong>
+            <p id="victory-reward-desc"></p>
           </div>
           <div class="stats-grid">
             <div class="stat-box"><span>SCORE</span><strong id="vic-score" class="mono">0</strong></div>
