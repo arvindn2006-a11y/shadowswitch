@@ -54,3 +54,4 @@
 - Pass 122: Verified and documented double-jump and wall-slide physics (#52/839)
 - Pass 123: Verified and documented 5 Major Boss multi-phase combat (#53/839)
 - Pass 124: Verified and documented 10 World Guardian mini-bosses (#54/839)
+- Pass 125: Verified and documented 5-Act narrative and 3 Endings (#55/839)
