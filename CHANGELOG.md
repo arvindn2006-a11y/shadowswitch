@@ -235,3 +235,4 @@
 - Pass 303: Verified and documented 5 Major Boss multi-phase combat (#233/839)
 - Pass 304: Verified and documented 10 World Guardian mini-bosses (#234/839)
 - Pass 305: Verified and documented 5-Act narrative and 3 Endings (#235/839)
+- Pass 306: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#236/839)
