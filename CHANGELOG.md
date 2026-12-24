@@ -65,3 +65,4 @@
 - Pass 133: Verified and documented moving platform vertical carry stability (#63/839)
 - Pass 134: Verified and documented door overlap safe ejection logic (#64/839)
 - Pass 135: Verified and documented edge-triggered light switch debounce (#65/839)
+- Pass 136: Verified and documented anchor shadow abyss recovery (#66/839)
