@@ -911,6 +911,20 @@ export class GameEngine {
     }
   }
 
+  applyPlayerDamage(dir, failReason) {
+    if (!this.player.triggerDamage(dir)) return false;
+    this.audio.playDamage();
+    this.addShake(0.55);
+    this.hitStopTimer = 0.045;
+    this.vibrate(35);
+    this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
+    if (this.player.health <= 0) {
+      this.triggerFailure(failReason);
+      return true;
+    }
+    return false;
+  }
+
   notifyInvalidSwitch(msg, duration = 1.5) {
     const now = performance.now();
     if (now - this.lastInvalidFeedbackTime < 450) return;
@@ -1394,17 +1408,7 @@ export class GameEngine {
       const hb = haz.getHitbox ? haz.getHitbox() : haz;
       if (hb && aabbOverlap(this.player, hb)) {
         const dir = Math.sign(this.player.x - haz.x) || -1;
-        if (this.player.triggerDamage(dir)) {
-          this.audio.playDamage();
-          this.addShake(0.55);
-          this.hitStopTimer = 0.045;
-          this.vibrate(35);
-          this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
-          if (this.player.health <= 0) {
-            this.triggerFailure('Struck by an ancient trap.');
-            return;
-          }
-        }
+        if (this.applyPlayerDamage(dir, 'Struck by an ancient trap.')) return;
       }
     }
 
@@ -1412,17 +1416,7 @@ export class GameEngine {
       enemy.update(dt, this.player);
       if (!enemy.possessed && aabbOverlap(this.player, enemy)) {
         const dir = Math.sign(this.player.x - enemy.x) || -1;
-        if (this.player.triggerDamage(dir)) {
-          this.audio.playDamage();
-          this.addShake(0.55);
-          this.hitStopTimer = 0.045;
-          this.vibrate(35);
-          this.particles.emit({ x: this.player.x + 14, y: this.player.y + 22, count: 16, color: '#ff4d6d' });
-          if (this.player.health <= 0) {
-            this.triggerFailure('Defeated by a Shadow Sentinel.');
-            return;
-          }
-        }
+        if (this.applyPlayerDamage(dir, 'Defeated by a Shadow Sentinel.')) return;
       }
     }
 
