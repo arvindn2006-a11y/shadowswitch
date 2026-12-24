@@ -214,3 +214,4 @@
 - Pass 282: Verified and documented energy conduit trigger wiring (#212/839)
 - Pass 283: Verified and documented sentinel patrol turnaround telegraph (#213/839)
 - Pass 284: Verified and documented Web Audio lookahead music scheduler (#214/839)
+- Pass 285: Verified and documented tab visibility auto-pause and mute (#215/839)
