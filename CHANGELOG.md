@@ -308,3 +308,4 @@
 - Pass 376: Verified and documented anchor shadow abyss recovery (#306/839)
 - Pass 377: Verified and documented Level 4 p_final pressure plate wiring (#307/839)
 - Pass 378: Verified and documented dynamic level registry abstraction (#308/839)
+- Pass 379: Verified and documented campaign per-level run aggregation (#309/839)
