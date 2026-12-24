@@ -223,3 +223,4 @@
 - Pass 291: Verified and documented pushable monolith pressure plate sync (#221/839)
 - Pass 292: Verified and documented 15-world progression registry (#222/839)
 - Pass 293: Verified and documented 150-level deterministic trial builder (#223/839)
+- Pass 294: Verified and documented pulsing and switchable laser hazards (#224/839)
