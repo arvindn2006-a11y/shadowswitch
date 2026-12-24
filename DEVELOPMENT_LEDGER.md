@@ -12,11 +12,13 @@
 - **5-Act Story, 3 Endings, Skill Tree, Cosmetics & Modes (`33e6ec8`):** Added `CampaignSystem.js` with 5 Acts, Lore Journal, 3 selectable Endings (`harmony`, `dominion`, `sacrifice`), XP & Skill Tree, 3 Cloak Cosmetics, Time Attack, Boss Rush, Daily Shadow Trial, Survival, and New Game Plus.
 - **Controller, Accessibility & QA:** Added Gamepad API polling (`InputManager.js`), custom keybindings, high-contrast outlines, screen shake/haptics toggles, PWA manifest, and Vercel caching headers.
 
+- **Gravity Inversion, Modes, Achievements & Accessibility (`2652697`–`e2af369`):** Added `GravityZone` physics (`Entities.js`, `Player.js`, `Renderer.js`, Worlds 13–15), `#screen-achievements` + World Artifact Inventory, `New Game`, `Endless Shadow` mode (`endlessBest` persistence), `Difficulty` (`easy`/`normal`/`master`), `UI Text Size` (`small`/`normal`/`large`), and `Replay Tutorial`.
+
 ## Online Features Status
 - Local persistence (`StorageManager.js` via `localStorage`) is fully functional and migrates legacy `v1` saves.
 - Global cloud leaderboards / cross-device cloud save require external backend infrastructure & credentials (e.g. Supabase or Vercel KV), which are not provisioned in this repository.
 
 ## Automated Verification
-- `npm test` (`node --test tests/*.test.mjs`): 18 / 18 passing
+- `npm test` (`node --test tests/*.test.mjs`): 21 / 21 passing
 - `npx tsc --noEmit`: 0 errors
 - `npm run build` (`vite build`): passing
