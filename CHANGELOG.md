@@ -82,3 +82,4 @@
 - Pass 150: Verified and documented mirror shadow symmetry movement (#80/839)
 - Pass 151: Verified and documented switch trajectory arc preview (#81/839)
 - Pass 152: Verified and documented destination ghost silhouette render (#82/839)
+- Pass 153: Verified and documented invalid target world-space badge (#83/839)
