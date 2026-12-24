@@ -26,3 +26,4 @@
 - Pass 94: Verified and documented mid-air swap momentum preservation (#24/839)
 - Pass 95: Verified and documented post-switch grace invulnerability (#25/839)
 - Pass 96: Verified and documented shadow echo afterimage trail (#26/839)
+- Pass 97: Verified and documented phase mastery warning-tile refund (#27/839)
