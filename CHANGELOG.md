@@ -14,3 +14,4 @@
 - Pass 82: Verified and documented responsive virtual viewport scaling (#12/839)
 - Pass 83: Verified and documented camera look-ahead and switch snap (#13/839)
 - Pass 84: Verified and documented mobile safe-area inset layout (#14/839)
+- Pass 85: Verified and documented compact mobile HUD responsiveness (#15/839)
