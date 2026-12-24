@@ -483,3 +483,4 @@
 - Pass 551: Verified and documented swept vertical AABB collision guard (#481/839)
 - Pass 552: Verified and documented moving platform horizontal carry sync (#482/839)
 - Pass 553: Verified and documented moving platform vertical carry stability (#483/839)
+- Pass 554: Verified and documented door overlap safe ejection logic (#484/839)
