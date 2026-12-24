@@ -2,3 +2,4 @@
 
 - Pass 71: Verified and documented swept vertical AABB collision guard (#1/839)
 - Pass 72: Verified and documented moving platform horizontal carry sync (#2/839)
+- Pass 73: Verified and documented moving platform vertical carry stability (#3/839)
