@@ -175,3 +175,4 @@
 - Pass 243: Verified and documented 5 Major Boss multi-phase combat (#173/839)
 - Pass 244: Verified and documented 10 World Guardian mini-bosses (#174/839)
 - Pass 245: Verified and documented 5-Act narrative and 3 Endings (#175/839)
+- Pass 246: Verified and documented XP, Skill Tree, and Cloak Cosmetics (#176/839)
