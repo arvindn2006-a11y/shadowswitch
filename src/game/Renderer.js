@@ -60,9 +60,12 @@ export class Renderer {
       this.drawHazard(ctx, haz);
     }
 
-    // Draw enemies
+    // Draw enemies & boss
     for (const enemy of level.enemies) {
       this.drawEnemy(ctx, enemy);
+    }
+    if (state.boss && !state.boss.defeated) {
+      state.boss.render(ctx);
     }
 
     // Draw crystals & energy orbs

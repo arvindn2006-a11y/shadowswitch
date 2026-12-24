@@ -79,6 +79,17 @@
       <!-- Subtle contextual toast -->
       <div id="hud-toast" class="hud-toast hidden"></div>
 
+      <!-- Boss Health Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-hud-meta">
+          <span id="boss-hud-name">BOSS</span>
+          <span id="boss-hud-hint">Shadow Switch near boss to shatter shield</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
       <!-- Shadow Abilities Bar -->
       <div id="ability-bar" class="ability-bar">
         <button class="ability-slot" data-ability="echo" title="Shadow Echo (1 / Z)">

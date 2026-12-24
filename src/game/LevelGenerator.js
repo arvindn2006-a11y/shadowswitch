@@ -317,13 +317,16 @@ export function buildGeneratedLevel(levelId, meta) {
     if (!isFinalStage && nextPlat.w >= 290) {
       crystals.push(new Crystal({ x: nextPlat.x + nextPlat.w - 52, y: nextPlat.y - 44 }));
       if (useSentinels) {
+        const archetypes = ['patrol', 'flyer', 'hunter', 'guardian', 'teleporter'];
+        const archetype = archetypes[(world.id + indexInWorld + s) % archetypes.length];
         enemies.push(
           new Enemy({
             x: nextPlat.x + 145,
-            y: nextPlat.y - 38,
+            y: archetype === 'flyer' ? nextPlat.y - 72 : nextPlat.y - 38,
             minX: nextPlat.x + 115,
             maxX: nextPlat.x + nextPlat.w - 25,
-            speed: 80 + Math.min(45, world.id * 3)
+            speed: 80 + Math.min(45, world.id * 3),
+            archetype
           })
         );
       } else if (world.id >= 2 && s !== 2) {

@@ -9,6 +9,7 @@ import { createLevel, LEVEL_META, getLevelCount, getLevelMeta, isFinalLevel } fr
 import { WORLDS, LEVELS_PER_WORLD, getWorldForLevel, getWorldById } from './WorldData.js';
 import { Renderer, renderEndingCanvas } from './Renderer.js';
 import { AbilitySystem } from './AbilitySystem.js';
+import { BossEntity, getBossConfigForLevel } from './BossSystem.js';
 
 export class GameEngine {
   constructor() {
@@ -22,6 +23,7 @@ export class GameEngine {
     this.lighting = new LightingSystem();
     this.renderer = new Renderer(this.lighting);
     this.abilities = new AbilitySystem();
+    this.boss = null;
 
     this.state = 'INTRO'; // INTRO, MENU, LEVELS, HOWTO, SETTINGS, CREDITS, STORY, PLAYING, PAUSED, VICTORY, FAILURE, ENDING
     this.prevMenuState = 'MENU';
@@ -589,6 +591,16 @@ export class GameEngine {
     this.particles.clear();
     this.abilities.reset();
     this.popups.length = 0;
+
+    // Spawn Major Boss or Mini-Boss on world finale levels (10, 20, ..., 150)
+    const bossCfg = getBossConfigForLevel(levelId);
+    if (bossCfg && this.level.platforms.length > 1) {
+      const arenaPlat = this.level.platforms[this.level.platforms.length - 1];
+      this.boss = new BossEntity(bossCfg, arenaPlat);
+      this.showToast(`${bossCfg.isMajor ? 'MAJOR BOSS' : 'GUARDIAN'}: ${bossCfg.name}`, 2.6);
+    } else {
+      this.boss = null;
+    }
     this.shakeTrauma = 0;
     this.hitStopTimer = 0;
     this.portalPullTimer = 0;
@@ -823,6 +835,16 @@ export class GameEngine {
     }
     this.particles.emitSwitchBurst(pc.x, pc.y, sc.x, sc.y);
     this.spawnPopup(sc.x, sc.y - 26, '+50 SWITCH', '#9bc4e2');
+
+    if (this.boss && !this.boss.defeated && this.boss.onPlayerShadowSwitch(pc, sc)) {
+      this.addShake(0.42);
+      this.audio.playDamage();
+      this.spawnPopup(this.boss.x + this.boss.w / 2, this.boss.y - 12, 'SHIELD SHATTERED!', '#ff9eb0');
+      if (this.boss.defeated) {
+        this.score += 500;
+        this.showToast(`${this.boss.name} Defeated! +500`, 2.6);
+      }
+    }
   }
 
   spawnPopup(x, y, text, color = '#f4f1ec') {
@@ -1021,6 +1043,16 @@ export class GameEngine {
       const ab = btn.dataset.ability;
       if (ab) btn.classList.toggle('cooling', (this.abilities.cooldowns[ab] || 0) > 0);
     });
+    const bossHud = document.getElementById('boss-hud');
+    if (bossHud) {
+      if (this.boss && !this.boss.defeated && this.state === 'PLAYING') {
+        bossHud.classList.remove('hidden');
+        document.getElementById('boss-hud-name').textContent = `${this.boss.name} (${this.boss.hp}/${this.boss.maxHp})`;
+        document.getElementById('boss-hp-fill').style.width = `${(this.boss.hp / this.boss.maxHp) * 100}%`;
+      } else {
+        bossHud.classList.add('hidden');
+      }
+    }
   }
 
   updatePlaying(dt) {
@@ -1140,7 +1172,7 @@ export class GameEngine {
     }
 
     for (const enemy of this.level.enemies) {
-      enemy.update(dt);
+      enemy.update(dt, this.player);
       if (!enemy.possessed && aabbOverlap(this.player, enemy)) {
         const dir = Math.sign(this.player.x - enemy.x) || -1;
         if (this.player.triggerDamage(dir)) {
@@ -1155,6 +1187,10 @@ export class GameEngine {
           }
         }
       }
+    }
+
+    if (this.boss && !this.boss.defeated) {
+      this.boss.update(dt, this.player, this);
     }
 
     // Collectibles
@@ -1318,6 +1354,7 @@ export class GameEngine {
             switchCooldown: this.level.switchCooldown,
             popups: this.popups,
             abilities: this.abilities,
+            boss: this.boss,
             inputMode: this.input.lastInputMode,
             highContrast: !!this.storage.getSettings().highContrast
           },

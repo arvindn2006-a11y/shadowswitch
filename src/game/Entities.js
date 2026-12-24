@@ -399,23 +399,49 @@ export class Enemy {
   constructor(cfg) {
     this.x = cfg.x;
     this.y = cfg.y;
+    this.baseY = cfg.y;
     this.w = 28;
     this.h = 38;
     this.minX = cfg.minX ?? cfg.x - 70;
     this.maxX = cfg.maxX ?? cfg.x + 70;
     this.speed = cfg.speed ?? 95;
+    this.archetype = cfg.archetype || 'patrol'; // 'patrol' | 'flyer' | 'hunter' | 'guardian' | 'teleporter'
     this.dir = 1;
     this.pauseTimer = 0;
+    this.teleportTimer = 2.6;
+    this.possessed = false;
     this.anim = Math.random() * Math.PI * 2;
   }
 
-  update(dt) {
+  update(dt, player = null) {
     this.anim += dt * 5;
+    if (this.possessed) return;
     if (this.pauseTimer > 0) {
       this.pauseTimer = Math.max(0, this.pauseTimer - dt);
       return;
     }
-    this.x += this.dir * this.speed * dt;
+
+    let curSpeed = this.speed;
+    if (this.archetype === 'hunter' && player) {
+      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      if (dist < 220) {
+        this.dir = Math.sign(player.x - this.x) || this.dir;
+        curSpeed = this.speed * 1.45;
+      }
+    } else if (this.archetype === 'flyer') {
+      this.y = this.baseY + Math.sin(this.anim * 0.85) * 18;
+    } else if (this.archetype === 'teleporter') {
+      this.teleportTimer -= dt;
+      if (this.teleportTimer <= 0) {
+        this.teleportTimer = 2.6;
+        this.x = this.dir > 0 ? this.maxX - this.w : this.minX;
+        this.dir *= -1;
+        this.pauseTimer = 0.35;
+        return;
+      }
+    }
+
+    this.x += this.dir * curSpeed * dt;
     if (this.x <= this.minX) {
       this.x = this.minX;
       this.dir = 1;
