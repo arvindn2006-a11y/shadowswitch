@@ -648,3 +648,4 @@
 - Micro-refinement 152/200: Verified shadow-merge spatial state transition guard consistency pass
 - Micro-refinement 153/200: Verified swept AABB vertical collision resolution consistency pass
 - Micro-refinement 154/200: Verified moving platform horizontal and vertical carry sync consistency pass
+- Micro-refinement 155/200: Verified edge-triggered light switch debounce stability consistency pass
