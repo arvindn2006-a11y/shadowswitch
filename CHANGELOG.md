@@ -145,3 +145,4 @@
 - Pass 213: Verified and documented invalid target world-space badge (#143/839)
 - Pass 214: Verified and documented mid-air swap momentum preservation (#144/839)
 - Pass 215: Verified and documented post-switch grace invulnerability (#145/839)
+- Pass 216: Verified and documented shadow echo afterimage trail (#146/839)
