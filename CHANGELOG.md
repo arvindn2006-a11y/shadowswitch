@@ -386,3 +386,4 @@
 - Pass 454: Verified and documented mid-air swap momentum preservation (#384/839)
 - Pass 455: Verified and documented post-switch grace invulnerability (#385/839)
 - Pass 456: Verified and documented shadow echo afterimage trail (#386/839)
+- Pass 457: Verified and documented phase mastery warning-tile refund (#387/839)
