@@ -309,3 +309,4 @@
 - Pass 377: Verified and documented Level 4 p_final pressure plate wiring (#307/839)
 - Pass 378: Verified and documented dynamic level registry abstraction (#308/839)
 - Pass 379: Verified and documented campaign per-level run aggregation (#309/839)
+- Pass 380: Verified and documented checkpoint state restoration sync (#310/839)
