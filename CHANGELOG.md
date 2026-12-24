@@ -322,3 +322,4 @@
 - Pass 390: Verified and documented mirror shadow symmetry movement (#320/839)
 - Pass 391: Verified and documented switch trajectory arc preview (#321/839)
 - Pass 392: Verified and documented destination ghost silhouette render (#322/839)
+- Pass 393: Verified and documented invalid target world-space badge (#323/839)
