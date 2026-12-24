@@ -254,3 +254,4 @@
 - Pass 322: Verified and documented responsive virtual viewport scaling (#252/839)
 - Pass 323: Verified and documented camera look-ahead and switch snap (#253/839)
 - Pass 324: Verified and documented mobile safe-area inset layout (#254/839)
+- Pass 325: Verified and documented compact mobile HUD responsiveness (#255/839)
