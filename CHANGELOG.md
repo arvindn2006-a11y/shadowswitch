@@ -377,3 +377,4 @@
 - Pass 445: Verified and documented compact mobile HUD responsiveness (#375/839)
 - Pass 446: Verified and documented shadow target cycle button UX (#376/839)
 - Pass 447: Verified and documented upward ledge corner-correction tolerance (#377/839)
+- Pass 448: Verified and documented adaptive keyboard and touch hints (#378/839)
