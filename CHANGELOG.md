@@ -161,3 +161,4 @@
 - Pass 229: Verified and documented crumbling platform collapse cycle (#159/839)
 - Pass 230: Verified and documented phase barrier role-based collision (#160/839)
 - Pass 231: Verified and documented pushable monolith pressure plate sync (#161/839)
+- Pass 232: Verified and documented 15-world progression registry (#162/839)
