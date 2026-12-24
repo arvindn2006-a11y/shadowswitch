@@ -41,3 +41,4 @@
 - Pass 109: Verified and documented crumbling platform collapse cycle (#39/839)
 - Pass 110: Verified and documented phase barrier role-based collision (#40/839)
 - Pass 111: Verified and documented pushable monolith pressure plate sync (#41/839)
+- Pass 112: Verified and documented 15-world progression registry (#42/839)
