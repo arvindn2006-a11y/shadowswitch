@@ -267,3 +267,4 @@
 - Pass 335: Verified and documented post-switch grace invulnerability (#265/839)
 - Pass 336: Verified and documented shadow echo afterimage trail (#266/839)
 - Pass 337: Verified and documented phase mastery warning-tile refund (#267/839)
+- Pass 338: Verified and documented 2D raycasted spotlight occlusion (#268/839)
