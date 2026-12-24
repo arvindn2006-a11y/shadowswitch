@@ -20,3 +20,4 @@
 - Pass 88: Verified and documented adaptive keyboard and touch hints (#18/839)
 - Pass 89: Verified and documented fullscreen toggle graceful fallback (#19/839)
 - Pass 90: Verified and documented mirror shadow symmetry movement (#20/839)
+- Pass 91: Verified and documented switch trajectory arc preview (#21/839)
