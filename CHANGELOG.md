@@ -457,3 +457,4 @@
 - Pass 525: Verified and documented tab visibility auto-pause and mute (#455/839)
 - Pass 526: Verified and documented crystal streak pitch escalation (#456/839)
 - Pass 527: Verified and documented mobile haptic feedback integration (#457/839)
+- Pass 528: Verified and documented exit portal swirl-in pull transition (#458/839)
